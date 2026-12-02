@@ -1,0 +1,545 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Cashpro</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Poppins:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<header class="header">
+  <nav class="nav container" aria-label="Main">
+    <a href="#" class="logo">
+      <img src="assets/logo-icon.png" alt="" width="28" height="28">
+      <span class="logo-text">Cash<span>pro</span></span>
+    </a>
+
+    <ul class="nav-links" id="navLinks">
+      <li><a href="#product">Product</a></li>
+      <li><a href="#features">Features</a></li>
+      <li><a href="#pricing">Pricing</a></li>
+      <li><a href="#resource">Resource</a></li>
+      <li class="nav-cta-mobile"><a href="#" class="btn">Start Free Trial</a></li>
+    </ul>
+
+    <a href="#" class="btn nav-cta">Start Free Trial</a>
+
+    <button class="menu-toggle" id="menuToggle" aria-label="Open menu" aria-expanded="false" aria-controls="navLinks">
+      <span></span><span></span><span></span>
+    </button>
+  </nav>
+</header>
+
+<main>
+  <section class="hero container">
+    <div class="hero-text">
+      <div class="badge">
+        <div class="badge-new">
+          <img src="assets/badge-icons.png" alt="" height="22">
+          <span>New</span>
+        </div>
+        <span class="badge-text">AI-Powered Financial Forecasting</span>
+      </div>
+
+      <h1><span class="line">Financial Clarity For Founders</span> <span class="line">And Freelancers - Start</span> <span class="line">Simple , Scale With</span> <span class="line">Confidence</span></h1>
+
+      <p class="hero-sub">Track income, monitor expenses, calculate real profit, and get intelligent insights that help you plan ahead without spreadsheet chaos or month-end panic.</p>
+
+      <div class="trust">
+        <img src="assets/avatars.png" alt="" class="trust-avatars">
+        <p>Trusted by modern startups and growing businesses</p>
+      </div>
+
+      <div class="hero-actions">
+        <a href="#" class="btn">Start Free Trial</a>
+        <a href="#" class="btn btn-ghost">View Demo</a>
+      </div>
+    </div>
+
+    <div class="hero-visual">
+      <img src="assets/dashboard.png" alt="Cashpro dashboard preview" width="824" height="555">
+    </div>
+  </section>
+
+  <section class="problem">
+    <div class="container">
+      <span class="tag">Problem</span>
+
+      <div class="problem-intro">
+        <h2>Most founders, don’t fail from lack of Revenue</h2>
+        <p>When profit is unclear, expenses go unnoticed, and<br class="br-desktop"> decisions lack real data, even growing businesses operate in the dark</p>
+      </div>
+
+      <div class="pain-grid">
+        <article class="pain">
+          <span class="icon-box"><img src="assets/icon-no-chart.png" alt="" width="26" height="26"></span>
+          <h3>Money comes in, but profit is unclear</h3>
+          <p>Sales are coming in, but without clear breakdown of expenses and margins, it’s difficult to know what you’re actually keeping</p>
+        </article>
+        <article class="pain">
+          <img class="icon-img" src="assets/icon-arrow.png" alt="" width="44" height="44">
+          <h3>Expenses pile up unnoticed</h3>
+          <p>Subscriptions renew, suppliers invoice, payroll hits and without structured tracking, expenses gradually erode your margins.</p>
+        </article>
+        <article class="pain">
+          <img class="icon-img" src="assets/icon-warning-box.png" alt="" width="44" height="45">
+          <h3>Decisions are made without real numbers</h3>
+          <p>Hiring, investing, or expanding without forward visibility forces you to rely on assumptions instead of data</p>
+        </article>
+      </div>
+
+      <p class="fragmented">Business operate with fragmented financial visibility</p>
+    </div>
+
+    <div class="viz-wrap" id="vizWrap">
+      <div class="viz" id="viz">
+        <img class="v-sidebar" src="assets/dash-sidebar.png" alt="" width="256" height="651">
+
+        <div class="vcard stat v-balance">
+          <div class="stat-block">
+            <img src="assets/icon-wallet.png" alt="" width="46" height="45">
+            <p class="stat-title">Current Balance</p>
+            <p class="stat-amount">$236,480</p>
+          </div>
+          <p class="stat-caption" style="left:21px">Does not explain growth analysis</p>
+        </div>
+
+        <div class="vcard stat v-revenue">
+          <div class="stat-block">
+            <img src="assets/icon-dollar.png" alt="" width="45" height="45">
+            <p class="stat-title">Total Revenue</p>
+            <p class="stat-amount">$64,210</p>
+          </div>
+          <p class="stat-caption" style="left:47px">Revenue ≠ Cash Available</p>
+        </div>
+
+        <div class="vcard stat v-expense">
+          <span class="circle-ico">
+            <svg width="22" height="22" viewBox="0 0 24 24" fill="#fff" aria-hidden="true"><path d="M11 2.05V13h10.95A10 10 0 0 0 11 2.05Z"/><path d="M9 4.2A9 9 0 1 0 19.8 15H9V4.2Z"/></svg>
+          </span>
+          <p class="ex-title">Expense Breakdown</p>
+          <div class="donut"><span>35%</span></div>
+          <ul class="legend">
+            <li><i style="background:#E8590C"></i>Payroll · $12,000</li>
+            <li><i style="background:#3b3c55"></i>Marketing · $6,000</li>
+            <li><i style="background:#1F9D2A"></i>Rent · $4,000</li>
+            <li><i style="background:#fff"></i>Operational cost · $2,000</li>
+            <li><i style="background:#2F6FB5"></i>Subscription · $436,000</li>
+            <li><i style="background:#6b3a1a"></i>Taxes · $300</li>
+          </ul>
+        </div>
+
+        <div class="vcard v-tx">
+          <h4 class="tx-title"><img src="assets/icon-transactions.png" alt="" width="22" height="18">Scheduled Transactions</h4>
+          <p class="tx-due"><img src="assets/warn-red.png" alt="" width="18" height="17">$32,720 due in next 14 days</p>
+          <ul class="tx-rows">
+            <li><span><em>Vendor Invoice</em> <b>$1,400</b></span><time>22 July, 2026</time></li>
+            <li><span><em>Shipping Fee</em> <b>$2,000</b></span><time>27,July, 2026</time></li>
+            <li><span><em>Salary</em> <b>$12,000</b></span><time>1st August, 2026</time></li>
+            <li><span><em>Subscription</em> <b>$320</b></span><time>1st August, 2026</time></li>
+            <li><span><em>Office Rent</em> <b>$3,000</b></span><time>4th August, 2026</time></li>
+          </ul>
+        </div>
+
+        <div class="vcard v-ai">
+          <h4 class="ai-title">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="#fff" aria-hidden="true"><path d="M12 2a6 6 0 0 0-3.2 11.1V16a1 1 0 0 0 1 1h4.4a1 1 0 0 0 1-1v-2.9A6 6 0 0 0 12 2Zm-2 17h4v1.5a1.5 1.5 0 0 1-1.5 1.5h-1A1.5 1.5 0 0 1 10 20.5V19Z"/></svg>
+            AI Insights
+          </h4>
+          <div class="ai-note"><img src="assets/warn-amber.png" alt="" width="18" height="17"><p>Cash shortfall expected in 3weeks. Review your upcoming expenses.</p></div>
+        </div>
+
+        <div class="vq v-q1">Where is my money actually going?</div>
+        <div class="vq v-q2">Why is profit unclear even revenue is high?</div>
+        <div class="vq v-q3">Why does month-end feel like panic mode?<br>No net forecast to ensure clarity</div>
+      </div>
+    </div>
+  </section>
+
+  <section class="solution" id="product">
+    <div class="container">
+      <span class="tag">Solution</span>
+
+      <div class="solution-intro">
+        <h2>A smarter way to manage business finances</h2>
+        <p>One Dashboard to track your inflows, control your outflow, calculate real profit, and anticipate what’s coming next</p>
+      </div>
+
+      <div class="solution-grid">
+        <article class="solution-card">
+          <img src="assets/sol-wallet.png" alt="">
+          <h3>See Exactly Where Your Money Stands</h3>
+          <p>As a Founder, you shouldn’t have to guess whether you can afford your next move. Instantly understand your real cash position at any moment.</p>
+        </article>
+        <article class="solution-card">
+          <img src="assets/sol-file.png" alt="">
+          <h3>Anticipate Cash Gaps Before They Happen</h3>
+          <p>Stop being surprised at month - end. Forecast your weekly and monthly cash flow so you can prepare, adjust, and  stay ahead of potential shortfalls.</p>
+        </article>
+        <article class="solution-card">
+          <img src="assets/sol-money.png" alt="">
+          <h3>Stay Ahead Of Every Financial Commitment</h3>
+          <p>Never miss salaries, subscriptions, or vendor payments again. Schedule and track outgoing transactions so your operations stay smooth and stress-free.</p>
+        </article>
+        <article class="solution-card">
+          <img src="assets/sol-pie.png" alt="">
+          <h3>Control Expenses Without Slowing Growth</h3>
+          <p>Identify where your money leaks, cut unnecessary costs, and allocate resources strategically without compromising momentum</p>
+        </article>
+        <article class="solution-card">
+          <img src="assets/sol-ai.png" alt="">
+          <h3>Make Smarter Decisions With AI Guidance</h3>
+          <p>Instead of manually digging through numbers, receive intelligent insights that highlight unusual spending, growth patterns, and potential risks so you can act early.</p>
+        </article>
+        <article class="solution-card">
+          <img src="assets/sol-trend.png" alt="">
+          <h3>Grow With Confidence, Not<br class="br-desktop"> Chaos</h3>
+          <p>Build financial stability from day one. Replace spreadsheet confusion with structured visibility that supports sustainable scaling</p>
+        </article>
+      </div>
+    </div>
+  </section>
+
+  <!-- ===== Features ===== -->
+  <section class="features" id="features">
+    <div class="container">
+      <span class="tag tag-fit">Features</span>
+
+      <div class="solution-intro intro-wide">
+        <h2>Everything you need to monitor performance,</h2>
+        <p>manage expenses, forecast cash flow, and make smarter financial decisions all in one intelligent system</p>
+      </div>
+
+      <div class="feature-grid">
+
+        <article class="feature">
+          <div class="fm" style="--w:470px;--h:365px" data-w="470" data-h="365"><div class="fm-in">
+            <div class="fa fcard sc" style="left:20px;top:0;width:156px;height:254px;padding-top:33px">
+              <img src="assets/icon-wallet.png" alt="" width="46" height="45">
+              <p class="sc-t">Current Balance</p>
+              <p class="sc-a">$236,480</p>
+              <p class="sc-d"><img src="assets/icon-arrow-up.png" alt="" width="14" height="14">+8.5%</p>
+            </div>
+            <div class="fa fcard sc" style="left:299px;top:0;width:167px;height:254px;padding-top:17px">
+              <img src="assets/icon-dollar.png" alt="" width="45" height="45">
+              <p class="sc-t">Total Revenue</p>
+              <p class="sc-a">$64,210</p>
+              <img class="sc-curve" src="assets/revenue-curve.png" alt="" width="157" height="117">
+              <p class="sc-g">+12.5%</p>
+            </div>
+            <div class="fp" style="left:108px;top:121px;width:247px;height:244px"></div>
+          </div></div>
+          <div class="feat-text">
+            <h3>Real-Time Financial Overview</h3>
+            <p>A Centralized dashboard displaying current balance, total revenue, and categorized expenses for immediate financial visibility</p>
+          </div>
+        </article>
+
+        <article class="feature">
+          <div class="fm" style="--w:480px;--h:294px" data-w="480" data-h="294"><div class="fm-in">
+            <div class="fp" style="left:33px;top:53px;width:447px;height:241px"></div>
+            <img class="fa" src="assets/cashflow-chart.png" alt="Cash inflow and outflow from January to July" width="415" height="172" style="left:49px;top:59px">
+            <div class="fa fcard legend2" style="left:0;top:80px;width:135px;height:63px">
+              <p><i class="dot d-or"></i>Cash Inflow</p>
+              <p><i class="dot d-wh"></i>Cash Outflow</p>
+            </div>
+            <div class="fa fcard tip" style="left:162px;top:0;width:187px;height:79px">
+              <p>April&nbsp; 2026</p>
+              <p><i class="dot d-or"></i>$60,000<i class="dot d-wh"></i>$32,000</p>
+              <p>Net<i class="dot d-wh"></i>+ $28,000</p>
+            </div>
+            <div class="fa pills" role="group" aria-label="Month" style="left:49px;top:243px;width:415px">
+              <button type="button" aria-pressed="false">Jan</button>
+              <button type="button" aria-pressed="false">Feb</button>
+              <button type="button" aria-pressed="false">Mar</button>
+              <button type="button" class="is-active" aria-pressed="true">Apr</button>
+              <button type="button" aria-pressed="false">May</button>
+              <button type="button" aria-pressed="false">Jun</button>
+              <button type="button" aria-pressed="false">July</button>
+            </div>
+          </div></div>
+          <div class="feat-text">
+            <h3>Cash Flow Forecasting Engine</h3>
+            <p>Predict future net cash positions using historical trends and scheduled transactions</p>
+          </div>
+        </article>
+
+        <article class="feature">
+          <div class="fm" style="--w:480px;--h:244px" data-w="480" data-h="244"><div class="fm-in">
+            <div class="fp tx" style="left:48px;top:0;width:384px;height:244px">
+              <ul>
+                <li><span>Vendor Invoice <b>$1,400</b></span><time datetime="2026-07-22">22 July, 2026</time></li>
+                <li><span>Shipping Fee <b>$2,000</b></span><time datetime="2026-07-27">27,July, 2026</time></li>
+                <li><span>Salary <b>$12,000</b></span><time datetime="2026-08-01">1st August, 2026</time></li>
+                <li><span>Subscription <b>$320</b></span><time datetime="2026-08-01">1st August, 2026</time></li>
+                <li><span>Office Rent <b>$3,000</b></span><time datetime="2026-08-04">4th August, 2026</time></li>
+              </ul>
+            </div>
+          </div></div>
+          <div class="feat-text">
+            <h3>Scheduled Transaction Management</h3>
+            <p>Plan and automate recurring or upcoming payments, including salaries, invoices, and subscriptions</p>
+          </div>
+        </article>
+
+        <article class="feature">
+          <div class="fm" style="--w:430px;--h:330px" data-w="430" data-h="330"><div class="fm-in">
+            <div class="fp" style="left:20px;top:35px;width:250px;height:243px"></div>
+            <div class="fa f-donut" style="left:75px;top:87px" role="img" aria-label="Expense breakdown donut chart"><span>35%</span></div>
+            <div class="fa fcard lg" style="left:227px;top:0;width:201px;height:122px">
+              <ul>
+                <li><i class="dot d-wh"></i>Operational cost <em>•</em> <b>$2,000</b></li>
+                <li><i class="dot d-bl"></i>Subscription <em>•</em> <b>$436,000</b></li>
+                <li><i class="dot d-br"></i>Taxes <em>•</em> <b>$300</b></li>
+              </ul>
+            </div>
+            <div class="fa fcard lg" style="left:239px;top:194px;width:189px;height:132px">
+              <ul>
+                <li><i class="dot d-or"></i>Payroll <em>•</em> <b>$12,000</b></li>
+                <li><i class="dot d-nv"></i>Marketing <em>•</em> <b>$6,000</b></li>
+                <li><i class="dot d-gr"></i>Rent <em>•</em> <b>$4,000</b></li>
+              </ul>
+            </div>
+          </div></div>
+          <div class="feat-text">
+            <h3>Expense Categorization And Breakdown</h3>
+            <p>Automatically organize spending into clear categories to simpify cost tracking and analysis</p>
+          </div>
+        </article>
+
+        <article class="feature">
+          <div class="fm" style="--w:524px;--h:288px" data-w="524" data-h="288"><div class="fm-in">
+            <div class="fp" style="left:0;top:0;width:429px;height:245px"></div>
+            <div class="fa note" style="left:24px;top:20px;width:382px;height:58px"><p>Cash shortfall expected in 3weeks. Review your upcoming expenses.</p></div>
+            <div class="fa note" style="left:24px;top:90px;width:382px;height:60px"><p>Trend analysis shows expenses in marketing are increasing 12% month- over - month</p></div>
+            <div class="fa fcard ask" style="left:143px;top:166px;width:378px;height:122px">
+              <p>Type a question . Get instant financial clarity</p>
+              <div class="ask-box">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M19.4 13a7.5 7.5 0 0 0 0-2l2-1.5-2-3.5-2.3.9a7.6 7.6 0 0 0-1.7-1L15 3h-4l-.4 2.9a7.6 7.6 0 0 0-1.7 1L6.6 6 4.6 9.5 6.6 11a7.5 7.5 0 0 0 0 2l-2 1.5 2 3.5 2.3-.9c.5.4 1.1.7 1.7 1L11 21h4l.4-2.9c.6-.3 1.2-.6 1.7-1l2.3.9 2-3.5-2-1.5ZM13 15.5a3.5 3.5 0 1 1 0-7 3.5 3.5 0 0 1 0 7Z"/></svg>
+                <span>Ask AI about my cash flow</span>
+                <img src="assets/icon-send.png" alt="" width="36" height="35">
+              </div>
+            </div>
+          </div></div>
+          <div class="feat-text">
+            <h3>AI-Powered Financial Insights</h3>
+            <p>Smart alerts and pattern detection that surface anomalies, overspending trends, and growth indicators.</p>
+          </div>
+        </article>
+
+        <article class="feature">
+          <div class="fm" style="--w:384px;--h:244px" data-w="384" data-h="244"><div class="fm-in">
+            <div class="fp" style="left:20px;top:0;width:247px;height:244px"></div>
+            <div class="fa fcard qa" style="left:108px;top:20px"><span>Add Transaction</span><img src="assets/icon-plus.png" alt="" width="30" height="30"></div>
+            <div class="fa fcard qa" style="left:108px;top:98px"><span>Schedule Payment</span><img src="assets/icon-plus-light.png" alt="" width="30" height="30"></div>
+            <div class="fa fcard qa" style="left:108px;top:176px"><span>Create Invoice</span><img src="assets/icon-plus.png" alt="" width="30" height="30"></div>
+          </div></div>
+          <div class="feat-text">
+            <h3>Quick Action Controls</h3>
+            <p>Create transcations, schedule payments, and manage records directly from the dashboard without navigating multiple screens</p>
+          </div>
+        </article>
+
+      </div>
+    </div>
+  </section>
+
+  <!-- ===== Stats ===== -->
+  <section class="stats" aria-label="Cashpro in numbers">
+    <div class="container">
+      <div class="stats-grid">
+        <div class="metric"><p class="metric-n">2,000+</p><p class="metric-l">Trusted businesses</p></div>
+        <div class="metric"><p class="metric-n">500M</p><p class="metric-l">Transactions analyzed</p></div>
+        <div class="metric"><p class="metric-n">98%</p><p class="metric-l">Forecasting accuracy</p></div>
+        <div class="metric"><p class="metric-n">12hrs/month</p><p class="metric-l">Saves founders</p></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ===== Pricing ===== -->
+  <section class="pricing" id="pricing" data-billing="monthly">
+    <div class="container">
+      <span class="tag tag-fit">Pricing</span>
+
+      <div class="solution-intro intro-wide">
+        <h2>Choose the level of financial control your business needs,</h2>
+        <p>Whether you’re tracking core cash flow or leveraging AI-driven forecasting, there’s a plan built for you</p>
+      </div>
+
+      <!-- NOTE: the Figma has no separate yearly prices (every card says "$20/month billed yearly").
+           The toggle only changes which price line is emphasised until real yearly prices are supplied. -->
+      <div class="billing" role="group" aria-label="Billing period">
+        <button type="button" class="bill-opt is-active" data-billing="monthly" aria-pressed="true">Monthly</button>
+        <button type="button" class="bill-opt" data-billing="yearly" aria-pressed="false">Yearly</button>
+        <span class="bill-save">Save 20%</span>
+      </div>
+
+      <div class="plans">
+        <article class="plan">
+          <h3 class="plan-name">Starter Plan</h3>
+          <p class="plan-price"><span class="amt">$ 26</span><span class="per">/ month</span></p>
+          <p class="plan-yearly">or $20/month billed yearly</p>
+          <p class="plan-desc">For Startups who want a clear overview of finances</p>
+          <ul class="plan-feats">
+            <li>Track cash inflows + outflows</li>
+            <li>AI financial insights</li>
+            <li>Expense breakdown</li>
+            <li>Expense breakdown</li>
+          </ul>
+          <a href="#" class="btn btn-ghost btn-plan">Get Started</a>
+        </article>
+
+        <article class="plan plan-pop">
+          <div class="plan-head"><h3 class="plan-name">Growth</h3><span class="plan-pill">Most Popular</span></div>
+          <p class="plan-price"><span class="amt">$ 110</span><span class="per">/ month</span></p>
+          <p class="plan-yearly">or $20/month billed yearly</p>
+          <ul class="plan-feats">
+            <li>Best for multiple revenue streams or team managing finances</li>
+            <li>Connect multiple income sources</li>
+            <li>Track upcoming expenses</li>
+            <li>Forecast AI predictions for the next 3-6 months</li>
+            <li>Interact AI chatbot for finance queries</li>
+            <li>Detailed financial reports + analytics</li>
+          </ul>
+          <a href="#" class="btn">Upgrade to Growth</a>
+        </article>
+
+        <article class="plan">
+          <h3 class="plan-name">Cashpro Premium</h3>
+          <p class="plan-price"><span class="amt">$ 220</span><span class="per">/ month</span></p>
+          <p class="plan-yearly">or $20/month billed yearly</p>
+          <p class="plan-desc">Full AI powered financial oversight</p>
+          <ul class="plan-feats">
+            <li>Unlimited income source connections</li>
+            <li>Advanced forecasting for 12 months ahead</li>
+            <li>Export reports and charts in multiple formats</li>
+            <li>Priority AI support + onboarding</li>
+            <li>Team management and roles for financial approval</li>
+          </ul>
+          <a href="#" class="btn btn-ghost btn-plan">Go Premium</a>
+        </article>
+      </div>
+    </div>
+  </section>
+
+  <!-- ===== FAQ ===== -->
+  <section class="faq" id="resource">
+    <div class="container">
+      <div class="sec-head">
+        <h2>Got Questions? We’ve Got Answers!</h2>
+        <p>Everything you need to know about how Cashpro helps you manage, track, and forecast your business finances</p>
+      </div>
+
+      <!-- PLACEHOLDER COPY: answers 2, 3, 4 and 6 are not in the Figma. Replace with approved copy. -->
+      <div class="faq-panel">
+        <div class="faq-item is-open">
+          <h3><button type="button" class="faq-q" id="faq-q1" aria-expanded="true" aria-controls="faq-a1"><span>Can I connect multiple business accounts ?</span><i class="faq-ico" aria-hidden="true"></i></button></h3>
+          <div class="faq-a" id="faq-a1" role="region" aria-labelledby="faq-q1"><div><p>Yes. Cashpro allows you to securely connect and manage multiple bank accounts, wallets, and income sources within a single dashboard. This means you can track cash inflow and expenses across different business accounts without switching between platforms</p></div></div>
+        </div>
+        <div class="faq-item">
+          <h3><button type="button" class="faq-q" id="faq-q2" aria-expanded="false" aria-controls="faq-a2"><span>Can I cancel or change my plan anytime?</span><i class="faq-ico" aria-hidden="true"></i></button></h3>
+          <div class="faq-a" id="faq-a2" role="region" aria-labelledby="faq-q2"><div><p>Yes. You can upgrade, downgrade, or cancel your plan at any time. Changes apply from your next billing cycle.</p></div></div>
+        </div>
+        <div class="faq-item">
+          <h3><button type="button" class="faq-q" id="faq-q3" aria-expanded="false" aria-controls="faq-a3"><span>Is my financial data secure?</span><i class="faq-ico" aria-hidden="true"></i></button></h3>
+          <div class="faq-a" id="faq-a3" role="region" aria-labelledby="faq-q3"><div><p>Yes. Cashpro protects your financial data with encryption and strict access controls, so only you and your team can see it.</p></div></div>
+        </div>
+        <div class="faq-item">
+          <h3><button type="button" class="faq-q" id="faq-q4" aria-expanded="false" aria-controls="faq-a4"><span>Do I need accounting experience to use Cashpro?</span><i class="faq-ico" aria-hidden="true"></i></button></h3>
+          <div class="faq-a" id="faq-a4" role="region" aria-labelledby="faq-q4"><div><p>No. Cashpro shows your cash position in plain language, so you can understand your finances without an accounting background.</p></div></div>
+        </div>
+        <div class="faq-item">
+          <h3><button type="button" class="faq-q" id="faq-q5" aria-expanded="false" aria-controls="faq-a5"><span>How does Cashpro help me understand my cash flow?</span><i class="faq-ico" aria-hidden="true"></i></button></h3>
+          <div class="faq-a" id="faq-a5" role="region" aria-labelledby="faq-q5"><div><p>Caspro tracks money coming in and going out in real time, calculates your net position, and provides AI insights to help you understand where your business stands financially</p></div></div>
+        </div>
+        <div class="faq-item">
+          <h3><button type="button" class="faq-q" id="faq-q6" aria-expanded="false" aria-controls="faq-a6"><span>What types of businesses is Cashpro built for?</span><i class="faq-ico" aria-hidden="true"></i></button></h3>
+          <div class="faq-a" id="faq-a6" role="region" aria-labelledby="faq-q6"><div><p>Cashpro is built for startups, freelancers, and small businesses that want clear visibility over cash flow, expenses, and upcoming payments.</p></div></div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ===== Testimonials ===== -->
+  <section class="testimonials">
+    <div class="container">
+      <span class="tag tag-fit">Testimonials</span>
+
+      <div class="sec-head">
+        <h2>Trusted by Teams, Loved by Users</h2>
+        <p>Real Feedback from real people using Caspro to regulate their finances, and grow smarter</p>
+      </div>
+
+      <div class="t-grid">
+        <figure class="t-card">
+          <figcaption class="t-who">
+            <img src="assets/avatar-sara.png" alt="" width="60" height="60">
+            <span><b>Sara Okoye</b><i>Startup Founder</i></span>
+          </figcaption>
+          <blockquote>Cashpro has transformed how I manage my startup’s finances. I can see exactly where every naira is going and forecast future cashflow</blockquote>
+        </figure>
+        <figure class="t-card">
+          <figcaption class="t-who">
+            <img src="assets/avatar-michael.png" alt="" width="60" height="60">
+            <span><b>Michael Ade</b><i>Small Business Owner</i></span>
+          </figcaption>
+          <blockquote>This helps me run multiple revenue streams, and make tracking all of them effortless.</blockquote>
+        </figure>
+        <figure class="t-card">
+          <figcaption class="t-who">
+            <img src="assets/avatar-desmond.png" alt="" width="60" height="60">
+            <span><b>Desmond Edwin</b><i>Freelancer</i></span>
+          </figcaption>
+          <blockquote>As a freelancer, it’s easy to lose track of expenses and client payments. It gives me a clear overview of my income and outgoing expenses. It’s like having a personal CFO!</blockquote>
+        </figure>
+      </div>
+    </div>
+  </section>
+</main>
+<footer class="footer">
+  <div class="footer-in">
+    <img class="footer-word" src="assets/cashpro-wordmark.png" alt="" width="682" height="161">
+
+    <div class="footer-row">
+      <div class="footer-brand">
+        <a href="#" class="logo">
+          <img src="assets/logo-icon.png" alt="" width="28" height="28">
+          <span class="logo-text">Cash<span>pro</span></span>
+        </a>
+        <p>Smarter campaigns. Faster growth</p>
+      </div>
+
+      <div class="footer-cols">
+        <nav aria-label="Product">
+          <h4>Product</h4>
+          <ul>
+            <li><a href="#product">Overview</a></li>
+            <li><a href="#features">Features</a></li>
+            <li><a href="#pricing">Pricing</a></li>
+            <li><a href="#">Insights &amp; Analytics</a></li>
+            <li><a href="#">Forecasting</a></li>
+          </ul>
+        </nav>
+        <nav aria-label="Company">
+          <h4>Company</h4>
+          <ul>
+            <li><a href="#">About</a></li>
+            <li><a href="#">Integrations</a></li>
+            <li><a href="#">Contact</a></li>
+            <li><a href="#">Privacy Policy</a></li>
+            <li><a href="#">Terms</a></li>
+          </ul>
+        </nav>
+        <p class="footer-copy">2026 Cashpro. All rights reserved.</p>
+      </div>
+    </div>
+  </div>
+</footer>
+
+<script src="main.js"></script>
+</body>
+</html>
