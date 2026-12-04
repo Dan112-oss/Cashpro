@@ -102,3 +102,91 @@ document.querySelectorAll('.faq-q').forEach(function (q) {
     }
   });
 });
+
+
+/* ===== Scroll reveal (step 2) ===== */
+(function () {
+  const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  if (reduce || !('IntersectionObserver' in window)) {
+    console.log('[reveal] skipped. reduced motion:', reduce, '| IntersectionObserver:', 'IntersectionObserver' in window);
+    return;
+  }
+
+  /* Elements that fade up as they scroll into view */
+  const SELECTORS = [
+    '.problem .tag', '.problem-intro', '.pain', '.fragmented', '.viz-wrap',
+    '.solution .tag', '.solution-intro', '.solution-card',
+    '.features .tag', '.feature',
+    '.stats .metric',
+    '.pricing .tag', '.billing', '.plan',
+    '.faq .tag', '.faq .sec-head', '.faq-panel',
+    '.testimonials .tag', '.testimonials .sec-head', '.t-card',
+    '.footer-in'
+  ];
+  /* Hero fades in on page load, not on scroll */
+  const HERO = ['.hero-text > *', '.hero-visual'];
+
+  const STEP = 80;       /* ms between items that appear together */
+  const MAX_STEPS = 4;   /* cap so the last item never waits long */
+
+  function prep(el) {
+    if (el.classList.contains('reveal')) return false;
+    el.classList.add('reveal');
+    return true;
+  }
+
+  document.documentElement.classList.add('js-reveal');
+
+  /* Remove the reveal classes once finished, so hover effects added later
+     are not slowed down by the reveal transition. */
+  function cleanup(el) {
+    el.classList.remove('reveal', 'is-in');
+    el.style.removeProperty('--reveal-delay');
+  }
+  function show(el, delay) {
+    el.style.setProperty('--reveal-delay', delay + 'ms');
+    el.classList.add('is-in');
+    let done = false;
+    function finish() { if (done) return; done = true; cleanup(el); }
+    el.addEventListener('transitionend', function (e) {
+      if (e.target === el && e.propertyName === 'opacity') finish();
+    });
+    setTimeout(finish, delay + 1200); /* safety net */
+  }
+
+  const counts = {};
+  const targets = [];
+  SELECTORS.forEach(function (sel) {
+    document.querySelectorAll(sel).forEach(function (el) {
+      if (prep(el)) { targets.push(el); counts[sel] = (counts[sel] || 0) + 1; }
+    });
+  });
+
+  const io = new IntersectionObserver(function (entries) {
+    let k = 0;
+    entries.forEach(function (entry) {
+      if (!entry.isIntersecting) return;
+      io.unobserve(entry.target);
+      show(entry.target, Math.min(k, MAX_STEPS) * STEP);
+      k++;
+    });
+  }, { threshold: 0.12, rootMargin: '0px 0px -6% 0px' });
+  targets.forEach(function (el) { io.observe(el); });
+
+  /* Hero on load */
+  const heroEls = [];
+  HERO.forEach(function (sel) {
+    document.querySelectorAll(sel).forEach(function (el) {
+      if (prep(el)) { heroEls.push(el); counts[sel] = (counts[sel] || 0) + 1; }
+    });
+  });
+  requestAnimationFrame(function () {
+    requestAnimationFrame(function () {
+      heroEls.forEach(function (el, i) { show(el, Math.min(i, 6) * STEP); });
+    });
+  });
+
+  /* Temporary diagnostic: remove after we confirm on your phone */
+  console.log('[reveal] active. viewport width:', window.innerWidth, '| scroll targets:', targets.length, '| hero items:', heroEls.length);
+  console.log('[reveal] per selector:', JSON.stringify(counts));
+})();
