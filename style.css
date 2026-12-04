@@ -849,3 +849,46 @@ section[id] { scroll-margin-top: 96px; }
   .badge-text { padding-left: 0; flex-basis: 100%; }
   .badge-new { border-right: 0; padding-right: 0; }
 }
+
+
+/* ===== Mobile polish: Problem stat cards + Solution (<= 959px stacked layout) ===== */
+@media (max-width: 959px) {
+  /* Stat cards: icon left, title beside it, amount below, faint caption last. Height follows content. */
+  .stat { height: auto; max-width: 100%; padding: 22px 20px; display: grid; grid-template-columns: auto 1fr; column-gap: 14px; row-gap: 14px; align-items: center; }
+  .stat-block { display: contents; }
+  .stat-block img { grid-column: 1; grid-row: 1; width: 46px; height: 46px; margin: 0; }
+  .stat-title { grid-column: 2; grid-row: 1; margin: 0 !important; font-size: 17px; font-weight: 500; text-align: left; }
+  .stat-amount { grid-column: 1 / -1; grid-row: 2; margin: 0 !important; font-size: 30px; line-height: 36px; font-weight: 600; text-align: left; }
+  .stat-caption { position: static; grid-column: 1 / -1; grid-row: 3; margin: 0 !important; font-size: 13px; line-height: 18px; white-space: normal; color: rgba(255, 255, 255, 0.45); text-align: left; }
+
+  /* Expense card: icon + title on one line, donut and legend below */
+  .v-expense { display: grid; grid-template-columns: auto 1fr; column-gap: 14px; row-gap: 18px; align-items: center; padding: 22px 20px; height: auto; max-width: 100%; }
+  .circle-ico { position: static; width: 46px; height: 46px; grid-column: 1; grid-row: 1; }
+  .ex-title { position: static; grid-column: 2; grid-row: 1; font-size: 17px; font-weight: 500; line-height: 22px; white-space: normal; }
+  .donut { position: relative; left: auto; top: auto; grid-column: 1; grid-row: 2; flex-shrink: 0; }
+  .legend { position: static; grid-column: 2; grid-row: 2; grid-auto-flow: row; grid-template-rows: none; gap: 9px 0; font-size: 12px; line-height: 15px; white-space: normal; }
+  .legend li { gap: 8px; }
+  .legend i { width: 7px; height: 7px; }
+}
+@media (max-width: 380px) {
+  .v-expense { column-gap: 12px; padding: 20px 16px; }
+  .stat { padding: 20px 16px; }
+  .donut { width: 84px; height: 84px; -webkit-mask: radial-gradient(circle, transparent 0 23px, #000 24px); mask: radial-gradient(circle, transparent 0 23px, #000 24px); }
+  .donut span { left: 11px; top: 13px; }
+  .legend { font-size: 11px; line-height: 14px; }
+}
+
+@media (max-width: 600px) {
+  /* Solution intro: clear gap between headline and supporting line */
+  .solution .tag { margin-bottom: 4px; }
+  .solution-intro { margin-top: 32px; }
+  .solution-intro h2 { font-size: clamp(24px, 7vw, 28px); line-height: 1.25; font-weight: 600; margin-bottom: 22px; }
+  .solution-intro p { font-size: clamp(15px, 4.3vw, 17px); line-height: 1.6; font-weight: 400; color: rgba(255, 255, 255, 0.6); }
+
+  /* Solution cards: bordered blocks, left-aligned, strong title over softer body */
+  .solution-grid { row-gap: 16px; margin-top: 40px; text-align: left; }
+  .solution-card { padding: 22px 20px 24px; background: rgba(26, 27, 46, 0.55); border: 1px solid rgba(255, 255, 255, 0.08); border-radius: 14px; }
+  .solution-card img { width: 60px; height: 60px; margin: -10px 0 10px -10px; }
+  .solution-card h3 { max-width: none; margin: 0; font-size: clamp(18px, 5.4vw, 21px); line-height: 1.3; font-weight: 600; color: #fff; }
+  .solution-card p { max-width: none; margin: 10px 0 0; font-size: clamp(14px, 4.1vw, 15.5px); line-height: 1.6; font-weight: 400; color: rgba(255, 255, 255, 0.62); }
+}
