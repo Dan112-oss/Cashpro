@@ -1,0 +1,120 @@
+/* ==========================================================
+   Cashpro - base.css
+   Shared tokens + components for every NEW page (pages/, app/).
+   Values are copied from style.css so the look stays identical,
+   without touching the landing page's own stylesheet.
+   ========================================================== */
+:root {
+  --bg: #030014;
+  --orange: #FE4A00;
+  --white: #FFFFFF;
+  --muted: #9CA3AF;
+  --link: rgba(245, 245, 245, 0.6);
+  --line: rgba(255, 255, 255, 0.1);
+  --surface: rgba(255, 255, 255, 0.03);
+  --danger: #FF6B6B;
+  --ok: #1F9D2A;
+  --font: 'Inter', sans-serif;
+  --font-head: 'Poppins', sans-serif;
+}
+
+* { margin: 0; padding: 0; box-sizing: border-box; }
+html { -webkit-text-size-adjust: 100%; }
+body { background: var(--bg); color: var(--white); font-family: var(--font); min-height: 100vh; line-height: 1.4; }
+a { text-decoration: none; color: inherit; }
+ul { list-style: none; }
+img { max-width: 100%; display: block; }
+button, input, select, textarea { font: inherit; color: inherit; }
+.container { width: 100%; max-width: 1707px; margin: 0 auto; padding: 0 40px; }
+.sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+[hidden] { display: none !important; }
+
+/* Logo */
+.logo { display: inline-flex; align-items: center; gap: 10px; }
+.logo-text { font-size: 24px; font-weight: 600; }
+.logo-text span { color: var(--muted); }
+
+/* Buttons (same recipe as the landing page) */
+.btn {
+  display: inline-flex; align-items: center; justify-content: center;
+  width: 245px; height: 54px; padding: 15px; gap: 10px;
+  font-family: var(--font); font-size: 20px; font-weight: 500; line-height: 1;
+  color: var(--white);
+  background: rgba(3, 0, 20, 0.8);
+  border: 2px solid rgba(254, 74, 0, 0.6);
+  border-radius: 10px;
+  box-shadow: inset 0 5px 40px 0 rgba(254, 74, 0, 0.8);
+  cursor: pointer;
+  transition: border-color .2s, transform .2s, box-shadow .2s, opacity .2s;
+}
+.btn:hover { border-color: var(--orange); }
+.btn:active { transform: scale(.98); }
+.btn:disabled { opacity: .6; cursor: wait; transform: none; }
+.btn-ghost { background: rgba(255, 255, 255, 0.06); border: 1px solid rgba(254, 74, 0, 0.2); box-shadow: none; }
+.btn-ghost:hover { border-color: rgba(254, 74, 0, 0.5); }
+.btn-block { width: 100%; }
+
+/* Forms */
+.field { display: flex; flex-direction: column; gap: 8px; }
+.field > label, .field > .label-row label { font-size: 15px; font-weight: 500; color: rgba(255, 255, 255, 0.8); }
+.label-row { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+.input-wrap { position: relative; }
+.input {
+  width: 100%; height: 54px; padding: 0 16px;
+  font-size: 17px; font-weight: 400; color: var(--white);
+  background: rgba(255, 255, 255, 0.04);
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  border-radius: 10px;
+  transition: border-color .2s, box-shadow .2s, background .2s;
+}
+.input::placeholder { color: rgba(255, 255, 255, 0.3); }
+.input:hover { border-color: rgba(255, 255, 255, 0.28); }
+.input:focus { outline: none; border-color: var(--orange); background: rgba(254, 74, 0, 0.05); box-shadow: 0 0 0 3px rgba(254, 74, 0, 0.18); }
+.input.has-toggle { padding-right: 76px; }
+.input[aria-invalid="true"] { border-color: var(--danger); box-shadow: 0 0 0 3px rgba(255, 107, 107, 0.12); }
+/* stop the browser's autofill colours from breaking the dark theme */
+.input:-webkit-autofill { -webkit-text-fill-color: #fff; box-shadow: 0 0 0 100px #14102b inset; caret-color: #fff; }
+
+.field-error { font-size: 14px; line-height: 1.4; color: var(--danger); }
+.field-error:empty { display: none; }
+
+.pw-toggle {
+  position: absolute; top: 50%; right: 8px; transform: translateY(-50%);
+  height: 38px; padding: 0 12px; border: 0; border-radius: 8px; cursor: pointer;
+  background: transparent; font-size: 14px; font-weight: 500; color: rgba(255, 255, 255, 0.6);
+  transition: color .2s, background .2s;
+}
+.pw-toggle:hover { color: var(--white); background: rgba(255, 255, 255, 0.06); }
+
+/* Checkbox */
+.check { display: flex; align-items: flex-start; gap: 12px; cursor: pointer; font-size: 15px; line-height: 1.5; color: rgba(255, 255, 255, 0.7); }
+.check input {
+  appearance: none; -webkit-appearance: none; flex: none;
+  width: 22px; height: 22px; margin-top: 1px; cursor: pointer;
+  border: 1px solid rgba(255, 255, 255, 0.3); border-radius: 6px; background: rgba(255, 255, 255, 0.04);
+  display: grid; place-content: center; transition: border-color .2s, background .2s;
+}
+.check input::after {
+  content: ""; width: 10px; height: 6px; margin-top: -2px;
+  border-left: 2px solid #fff; border-bottom: 2px solid #fff;
+  transform: rotate(-45deg) scale(0); transition: transform .15s;
+}
+.check input:checked { background: var(--orange); border-color: var(--orange); }
+.check input:checked::after { transform: rotate(-45deg) scale(1); }
+.check input[aria-invalid="true"] { border-color: var(--danger); }
+.check a, .text-link { color: #ff8a57; transition: color .2s; }
+.check a:hover, .text-link:hover { color: var(--white); text-decoration: underline; }
+
+/* Alerts */
+.form-alert { padding: 14px 16px; border-radius: 10px; font-size: 15px; line-height: 1.5; }
+.form-alert.is-error { background: rgba(255, 107, 107, 0.1); border: 1px solid rgba(255, 107, 107, 0.4); color: #ffb3b3; }
+.form-alert.is-ok { background: rgba(31, 157, 42, 0.12); border: 1px solid rgba(31, 157, 42, 0.5); color: #9be6a3; }
+
+/* Focus ring for keyboard users (matches the landing page) */
+a:focus-visible, button:focus-visible, .btn:focus-visible { outline: 2px solid var(--orange); outline-offset: 2px; }
+a:focus:not(:focus-visible), button:focus:not(:focus-visible) { outline: none; }
+* { -webkit-tap-highlight-color: transparent; }
+
+@media (prefers-reduced-motion: reduce) { * { transition: none !important; animation: none !important; } }
+@media (max-width: 1024px) { .container { padding: 0 24px; } }
+@media (max-width: 600px) { .btn { font-size: 18px; } .input { font-size: 16px; } /* 16px stops iOS zoom-on-focus */ }
