@@ -963,3 +963,12 @@ section[id] { scroll-margin-top: 96px; }
   /* Testimonial quote: quieter than the name */
   .t-card blockquote { font-size: clamp(15px, 1.2vw, 17px); line-height: 1.55; }
 }
+
+
+/* Remove the blue/grey tap flash on mobile for everything clickable (keyboard focus ring stays) */
+a, button, [role="button"], summary, label, input, select, textarea, .btn, .faq-q, .bill-opt, [onclick] {
+  -webkit-tap-highlight-color: transparent;
+  -webkit-touch-callout: none;
+  touch-action: manipulation;
+}
+a:focus:not(:focus-visible), button:focus:not(:focus-visible), [role="button"]:focus:not(:focus-visible) { outline: none; }
