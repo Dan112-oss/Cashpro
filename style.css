@@ -170,10 +170,10 @@ ul { list-style: none; }
 
 @media (max-width: 600px) {
   .hero { padding-top: 40px; padding-bottom: 64px; gap: 48px; }
-  .badge { flex-wrap: wrap; gap: 8px 12px; margin-bottom: 32px; }
-  .badge-new span, .badge-text { font-size: 14px; }
-  .hero h1 { font-size: 30px; }
-  .hero-sub { font-size: 16px; line-height: 1.5; margin-bottom: 32px; }
+  .badge { flex-wrap: wrap; gap: 6px 12px; margin-bottom: 28px; max-width: 100%; }
+  .badge-new span, .badge-text { font-size: clamp(12px, 3.6vw, 14px); }
+  .hero h1 { font-size: clamp(24px, 7vw, 30px); line-height: 1.25; margin-bottom: 28px; overflow-wrap: break-word; }
+  .hero-sub { font-size: clamp(14px, 4.2vw, 16px); line-height: 1.5; margin-bottom: 32px; }
   .trust { flex-direction: row; gap: 16px; padding: 14px 16px; margin-bottom: 32px; }
   .trust-avatars { width: 84px; }
   .trust p { font-size: 14px; }
@@ -396,7 +396,7 @@ ul { list-style: none; }
 
 
 /* ===== Shared additions for the sections below ===== */
-html { scroll-behavior: smooth; }
+html { scroll-behavior: smooth; -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
 @media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } }
 section[id] { scroll-margin-top: 96px; }
 
