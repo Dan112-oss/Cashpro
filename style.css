@@ -991,3 +991,79 @@ html.js-reveal .reveal.is-in {
 @media (prefers-reduced-motion: reduce) {
   html.js-reveal .reveal { opacity: 1; transform: none; transition: none; }
 }
+
+
+/* ===== Hover and tap effects (step 3) =====
+   Hover effects only apply where a real pointer exists, so they never stick on touch screens.
+   Touch screens get a quick press-down on tap instead. */
+
+/* Base transitions (always on, harmless without hover) */
+.btn { transition: border-color .25s, transform .25s, box-shadow .25s, background-color .25s; }
+.logo { transform-origin: left center; transition: transform .25s; }
+.nav-links a:not(.btn) { position: relative; }
+.pain, .solution-card, .plan, .t-card { transition: transform .3s ease, box-shadow .3s ease, border-color .3s ease; }
+.pain .icon-box, .pain .icon-img, .solution-card img { transition: transform .3s ease, filter .3s ease; }
+.fm { transition: transform .3s ease, filter .3s ease; }
+.metric-n { transition: color .25s; }
+.faq-q span { transition: color .2s; }
+
+@media (hover: hover) and (pointer: fine) {
+  /* Buttons */
+  .btn:hover { transform: translateY(-2px); box-shadow: inset 0 5px 40px 0 rgba(254, 74, 0, 0.8), 0 8px 24px rgba(254, 74, 0, 0.35); }
+  .btn-ghost:hover { background: rgba(254, 74, 0, 0.12); box-shadow: 0 6px 18px rgba(254, 74, 0, 0.18); }
+  .btn:active, .btn-ghost:active { transform: translateY(0) scale(.98); }
+
+  /* Nav: logo grows, link gets a sliding orange underline (desktop nav only) */
+  .logo:hover { transform: scale(1.04); }
+  @media (min-width: 861px) {
+    .nav-links a:not(.btn)::after {
+      content: ""; position: absolute; left: 0; right: 0; bottom: -8px; height: 2px;
+      background: var(--orange); border-radius: 1px;
+      transform: scaleX(0); transform-origin: left; transition: transform .25s ease;
+    }
+    .nav-links a:not(.btn):hover::after { transform: scaleX(1); }
+  }
+
+  /* Problem and Solution items: lift, and the icon glows */
+  .pain:hover, .solution-card:hover { transform: translateY(-4px); }
+  .pain:hover .icon-box, .pain:hover .icon-img, .solution-card:hover img {
+    transform: scale(1.1); filter: drop-shadow(0 0 12px rgba(254, 74, 0, 0.55));
+  }
+
+  /* Feature graphics: lift and brighten (text stays still) */
+  .feature:hover .fm { transform: translateY(-4px); filter: brightness(1.12); }
+
+  /* Stats */
+  .metric:hover .metric-n { color: #ff8a57; }
+
+  /* Pricing */
+  .plan:hover { transform: translateY(-6px); border-color: rgba(254, 74, 0, 0.7); box-shadow: 0 14px 34px rgba(254, 74, 0, 0.18); }
+  .plan-pop:hover { box-shadow: inset 0 10px 50px rgba(254, 74, 0, 0.18), 0 16px 40px rgba(254, 74, 0, 0.32); }
+
+  /* Testimonials */
+  .t-card:hover { transform: translateY(-4px); border-color: rgba(254, 74, 0, 0.4); box-shadow: 0 12px 30px rgba(254, 74, 0, 0.12); }
+
+  /* FAQ */
+  .faq-q:hover span { color: #ff8a57; }
+  .faq-q:hover .faq-ico { transform: scale(1.2); }
+  .is-open .faq-q:hover .faq-ico { transform: rotate(45deg) scale(1.2); }
+}
+
+/* Touch screens: quick press-down on tap */
+@media (hover: none) {
+  .pain:active, .solution-card:active, .t-card:active, .plan:active { transform: scale(.98); }
+  .btn:active { transform: scale(.97); }
+  .faq-q:active span { color: #ff8a57; }
+}
+
+/* Keyboard focus gets the same feedback as hover */
+.btn:focus-visible { transform: translateY(-2px); box-shadow: inset 0 5px 40px 0 rgba(254, 74, 0, 0.8), 0 8px 24px rgba(254, 74, 0, 0.35); }
+.faq-q:focus-visible span { color: #ff8a57; }
+
+@media (prefers-reduced-motion: reduce) {
+  .btn, .logo, .pain, .solution-card, .plan, .t-card, .fm, .metric-n,
+  .pain .icon-box, .pain .icon-img, .solution-card img { transition: none; }
+  .btn:hover, .btn:focus-visible, .logo:hover, .pain:hover, .solution-card:hover, .plan:hover, .t-card:hover,
+  .feature:hover .fm { transform: none; }
+  .nav-links a:not(.btn)::after { transition: none; }
+}
