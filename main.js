@@ -190,3 +190,42 @@ document.querySelectorAll('.faq-q').forEach(function (q) {
   console.log('[reveal] active. viewport width:', window.innerWidth, '| scroll targets:', targets.length, '| hero items:', heroEls.length);
   console.log('[reveal] per selector:', JSON.stringify(counts));
 })();
+
+
+/* Pricing: click/tap a card to select it (none selected on load) */
+(function () {
+  const cards = document.querySelectorAll('.plans .plan');
+  if (!cards.length) return;
+
+  function select(card) {
+    cards.forEach(function (c) {
+      const on = c === card;
+      c.classList.toggle('is-selected', on);
+      c.setAttribute('aria-pressed', on ? 'true' : 'false');
+    });
+    /* Temporary diagnostic: remove after we confirm on your phone */
+    const nameEl = card.querySelector('.plan-name');
+    console.log('[pricing] selected:', nameEl ? nameEl.textContent.trim() : '(unknown)');
+  }
+
+  cards.forEach(function (card) {
+    card.setAttribute('tabindex', '0');
+    card.setAttribute('role', 'button');
+    card.setAttribute('aria-pressed', 'false');
+    card.addEventListener('click', function () { select(card); });
+    card.addEventListener('keydown', function (e) {
+      if (e.target !== card) return;
+      if (e.key === 'Enter' || e.key === ' ') {
+        e.preventDefault();
+        select(card);
+      }
+    });
+  });
+
+  /* Placeholder href="#" buttons: stop the jump to top, keep the card click */
+  document.querySelectorAll('.plans .plan .btn').forEach(function (btn) {
+    btn.addEventListener('click', function (e) {
+      if (btn.getAttribute('href') === '#') e.preventDefault();
+    });
+  });
+})();
