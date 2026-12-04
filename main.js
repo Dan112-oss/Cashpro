@@ -21,7 +21,7 @@ const vizWrap = document.getElementById('vizWrap');
 const viz = document.getElementById('viz');
 const DESIGN_W = 1470,
   DESIGN_H = 700;
-const desktop = window.matchMedia('(min-width: 1100px)');
+const desktop = window.matchMedia('(min-width: 960px)');
 
 function fitViz() {
   if (!vizWrap || !viz) return;
