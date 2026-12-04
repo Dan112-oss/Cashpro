@@ -242,17 +242,22 @@
         <article class="feature">
           <div class="fm" style="--w:480px;--h:294px" data-w="480" data-h="294"><div class="fm-in">
             <div class="fp" style="left:33px;top:53px;width:447px;height:241px"></div>
-            <img class="fa" src="assets/cashflow-chart.png" alt="Cash inflow and outflow from January to July" width="415" height="172" style="left:49px;top:59px">
+            <svg class="fa cf-chart" id="cfChart" viewBox="0 0 415 172" width="415" height="172" role="img" aria-label="Cash inflow and outflow from January to July. Use the month tabs below to change the month." style="left:49px;top:59px">
+              <path class="cf-line cf-out" id="cfOutLine" pathLength="1" d="M0 131.5C2.0 132.3 8.0 136.0 12 136.5C16.0 137.0 20.0 135.8 24 134.5C28.0 133.2 32.0 130.2 36 128.5C40.0 126.8 44.0 125.4 48 124.5C52.0 123.6 56.0 123.0 60 123.0C64.0 123.0 68.0 123.6 72 124.5C76.0 125.4 80.0 127.0 84 128.5C88.0 130.0 92.0 132.6 96 133.5C100.0 134.4 104.0 134.9 108 134.0C112.0 133.1 116.0 131.6 120 128.0C124.0 124.4 128.0 120.1 132 112.5C136.0 104.9 140.0 91.5 144 82.5C148.0 73.5 152.0 64.5 156 58.5C160.0 52.5 164.0 48.9 168 46.5C172.0 44.1 174.0 41.9 180 44.0C186.0 46.1 198.0 54.2 204 59.0C210.0 63.8 212.0 68.0 216 73.0C220.0 78.0 224.0 84.1 228 89.0C232.0 93.9 236.0 98.8 240 102.5C244.0 106.2 248.0 109.3 252 111.5C256.0 113.7 260.0 115.2 264 115.5C268.0 115.8 272.0 115.3 276 113.5C280.0 111.7 283.3 108.2 288 104.5C292.7 100.8 299.3 93.9 304 91.0C308.7 88.1 311.3 87.2 316 87.0C320.7 86.8 327.3 88.4 332 90.0C336.7 91.6 340.0 93.9 344 96.5C348.0 99.1 352.0 102.3 356 105.5C360.0 108.7 364.0 112.3 368 115.5C372.0 118.7 376.0 121.9 380 124.5C384.0 127.1 388.0 129.6 392 131.0C396.0 132.4 400.7 133.1 404 133.0C407.3 132.9 410.7 130.9 412 130.5"/>
+              <path class="cf-line cf-in" id="cfInLine" pathLength="1" d="M0 122.0C2.0 122.7 8.0 126.4 12 126.0C16.0 125.6 20.0 122.4 24 119.5C28.0 116.6 32.0 111.8 36 108.5C40.0 105.2 44.0 102.2 48 100.0C52.0 97.8 56.0 96.2 60 95.0C64.0 93.8 68.0 93.2 72 93.0C76.0 92.8 80.0 93.3 84 94.0C88.0 94.7 92.0 95.8 96 97.0C100.0 98.2 104.0 99.6 108 101.0C112.0 102.4 116.0 104.0 120 105.5C124.0 107.0 128.0 108.8 132 110.0C136.0 111.2 140.0 112.2 144 113.0C148.0 113.8 152.0 114.3 156 114.5C160.0 114.7 164.0 115.5 168 114.0C172.0 112.5 176.0 113.0 180 105.5C184.0 98.0 188.0 77.4 192 69.0C196.0 60.6 200.0 58.3 204 55.0C208.0 51.7 212.0 50.3 216 49.0C220.0 47.7 224.0 46.8 228 47.0C232.0 47.2 236.0 48.3 240 50.0C244.0 51.7 248.0 53.8 252 57.0C256.0 60.2 260.0 65.2 264 69.5C268.0 73.8 272.0 79.4 276 83.0C280.0 86.6 284.0 89.2 288 91.0C292.0 92.8 296.0 94.0 300 94.0C304.0 94.0 308.0 92.3 312 91.0C316.0 89.7 320.0 88.2 324 86.0C328.0 83.8 332.0 80.5 336 78.0C340.0 75.5 344.0 72.7 348 71.0C352.0 69.3 356.0 67.8 360 68.0C364.0 68.2 368.0 69.8 372 72.5C376.0 75.2 380.0 79.8 384 84.5C388.0 89.2 392.0 95.9 396 100.5C400.0 105.1 405.3 110.3 408 112.0C410.7 113.7 411.3 110.8 412 110.5"/>
+              <line class="cf-guide" id="cfGuide" x1="196" y1="64" x2="196" y2="172"/>
+              <circle class="cf-dot" id="cfDot" cx="196" cy="62" r="4"/>
+            </svg>
             <div class="fa fcard legend2" style="left:0;top:80px;width:135px;height:63px">
               <p><i class="dot d-or"></i>Cash Inflow</p>
               <p><i class="dot d-wh"></i>Cash Outflow</p>
             </div>
-            <div class="fa fcard tip" style="left:162px;top:0;width:187px;height:79px">
-              <p>April&nbsp; 2026</p>
-              <p><i class="dot d-or"></i>$60,000<i class="dot d-wh"></i>$32,000</p>
-              <p>Net<i class="dot d-wh"></i>+ $28,000</p>
+            <div class="fa fcard tip" id="cfTip" aria-live="polite" style="left:162px;top:0;width:187px;height:79px">
+              <p id="cfMonth">April&nbsp; 2026</p>
+              <p><i class="dot d-or"></i><span id="cfInVal">$60,000</span><i class="dot d-wh"></i><span id="cfOutVal">$32,000</span></p>
+              <p>Net<i class="dot d-wh"></i><span id="cfNet">+ $28,000</span></p>
             </div>
-            <div class="fa pills" role="group" aria-label="Month" style="left:49px;top:243px;width:415px">
+            <div class="fa pills" id="cfPills" role="group" aria-label="Month" style="left:49px;top:243px;width:415px">
               <button type="button" aria-pressed="false">Jan</button>
               <button type="button" aria-pressed="false">Feb</button>
               <button type="button" aria-pressed="false">Mar</button>

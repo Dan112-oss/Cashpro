@@ -1069,3 +1069,25 @@ html.js-reveal .reveal.is-in {
   .feature:hover .fm { transform: none; }
   .nav-links a:not(.btn)::after { transition: none; }
 }
+
+/* ===== Cash flow chart (live SVG) ===== */
+.cf-chart { overflow: visible; cursor: pointer; touch-action: pan-y; -webkit-tap-highlight-color: transparent; user-select: none; }
+.cf-line { fill: none; stroke-linecap: round; stroke-linejoin: round; }
+.cf-out { stroke: rgba(255, 255, 255, 0.22); stroke-width: 1.6; }
+.cf-in { stroke: #EA5B24; stroke-width: 2.6; }
+.cf-guide { stroke: rgba(255, 255, 255, 0.28); stroke-width: 2; stroke-dasharray: 7 7; }
+.cf-dot { fill: #EA5B24; }
+#cfNet.is-neg { color: #FF5A5A; }
+.pills button { touch-action: manipulation; -webkit-tap-highlight-color: transparent; }
+
+/* Draw-in on first view (only when JS has armed it) */
+.cf-arm .cf-line { stroke-dasharray: 1; stroke-dashoffset: 1; }
+.cf-arm .cf-guide, .cf-arm .cf-dot { opacity: 0; }
+.cf-arm.cf-play .cf-line { stroke-dashoffset: 0; transition: stroke-dashoffset 1.6s cubic-bezier(.4, 0, .2, 1); }
+.cf-arm.cf-play .cf-out { transition-delay: .15s; }
+.cf-arm.cf-play .cf-guide, .cf-arm.cf-play .cf-dot { opacity: 1; transition: opacity .4s ease 1.3s; }
+#cfTip span { transition: color .2s; }
+@media (prefers-reduced-motion: reduce) {
+  .cf-arm .cf-line { stroke-dashoffset: 0 !important; transition: none !important; }
+  .cf-arm .cf-guide, .cf-arm .cf-dot { opacity: 1 !important; transition: none !important; }
+}

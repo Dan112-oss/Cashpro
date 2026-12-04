@@ -57,18 +57,130 @@ fitViz();
   fitMocks();
 })();
 
-/* Cash flow month pills: highlight only (the design has data for April only) */
-document.querySelectorAll('.pills').forEach(function (group) {
-  group.addEventListener('click', function (e) {
-    const btn = e.target.closest('button');
-    if (!btn) return;
-    group.querySelectorAll('button').forEach(function (b) {
-      const on = b === btn;
+/* ===== Cash flow forecasting card: live chart + month tabs (demo data) ===== */
+(function () {
+  const svg = document.getElementById('cfChart');
+  const pillsEl = document.getElementById('cfPills');
+  if (!svg || !pillsEl) return;
+
+  const inLine = document.getElementById('cfInLine');
+  const dot = document.getElementById('cfDot');
+  const guide = document.getElementById('cfGuide');
+  const monthEl = document.getElementById('cfMonth');
+  const inEl = document.getElementById('cfInVal');
+  const outEl = document.getElementById('cfOutVal');
+  const netEl = document.getElementById('cfNet');
+  const tabs = Array.from(pillsEl.querySelectorAll('button'));
+  const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+  /* Demo figures. April matches the design. */
+  const MONTHS = [
+    { name: 'January',  inflow: 41000, outflow: 38000 },
+    { name: 'February', inflow: 45000, outflow: 47000 },
+    { name: 'March',    inflow: 52000, outflow: 41000 },
+    { name: 'April',    inflow: 60000, outflow: 32000 },
+    { name: 'May',      inflow: 56000, outflow: 44000 },
+    { name: 'June',     inflow: 49000, outflow: 51000 },
+    { name: 'July',     inflow: 58000, outflow: 36000 }
+  ];
+  const X0 = 16, STEP = 60;                 /* April sits at x = 196, as in the design */
+  const W = 415, H = 172;
+  const xOf = function (i) { return X0 + STEP * i; };
+  const money = function (n) { return '$' + Math.abs(n).toLocaleString('en-US'); };
+
+  /* y on the orange curve at a given x (binary search along the path) */
+  const total = inLine.getTotalLength();
+  function yAt(x) {
+    let lo = 0, hi = total;
+    for (let n = 0; n < 24; n++) {
+      const mid = (lo + hi) / 2;
+      if (inLine.getPointAtLength(mid).x < x) lo = mid; else hi = mid;
+    }
+    return inLine.getPointAtLength(hi).y;
+  }
+
+  let curX = xOf(3), tween = null, current = 3;
+  function place(x) {
+    curX = x;
+    const y = yAt(x);
+    dot.setAttribute('cx', x.toFixed(1));
+    dot.setAttribute('cy', y.toFixed(1));
+    guide.setAttribute('x1', x.toFixed(1));
+    guide.setAttribute('x2', x.toFixed(1));
+    guide.setAttribute('y1', (y + 6).toFixed(1));
+  }
+  function moveTo(x) {
+    if (tween) cancelAnimationFrame(tween);
+    if (reduce) { place(x); return; }
+    const from = curX, t0 = performance.now(), dur = 320;
+    (function frame(now) {
+      const t = Math.min(1, (now - t0) / dur);
+      const e = 1 - Math.pow(1 - t, 3);
+      place(from + (x - from) * e);
+      if (t < 1) tween = requestAnimationFrame(frame);
+    })(t0);
+  }
+
+  function select(i, opts) {
+    opts = opts || {};
+    i = Math.max(0, Math.min(MONTHS.length - 1, i));
+    const m = MONTHS[i];
+    const net = m.inflow - m.outflow;
+    tabs.forEach(function (b, k) {
+      const on = k === i;
       b.classList.toggle('is-active', on);
-      b.setAttribute('aria-pressed', on);
+      b.setAttribute('aria-pressed', on ? 'true' : 'false');
+    });
+    monthEl.textContent = m.name + '\u00A0 2026';
+    inEl.textContent = money(m.inflow);
+    outEl.textContent = money(m.outflow);
+    netEl.textContent = (net < 0 ? '\u2212 ' : '+ ') + money(net);
+    netEl.classList.toggle('is-neg', net < 0);
+    if (i !== current || opts.force) moveTo(xOf(i));
+    if (i !== current) console.log('[cashflow] selected:', m.name, '| net:', net); /* Temporary diagnostic: remove after we confirm on your phone */
+    current = i;
+  }
+
+  /* Tabs */
+  tabs.forEach(function (b, i) {
+    b.addEventListener('click', function () { select(i); });
+    b.addEventListener('keydown', function (e) {
+      if (e.key !== 'ArrowLeft' && e.key !== 'ArrowRight') return;
+      e.preventDefault();
+      const next = Math.max(0, Math.min(tabs.length - 1, i + (e.key === 'ArrowRight' ? 1 : -1)));
+      tabs[next].focus();
+      select(next);
     });
   });
-});
+
+  /* Tap or drag on the chart: pick the nearest month */
+  let dragging = false;
+  function fromPointer(e) {
+    const r = svg.getBoundingClientRect();
+    if (!r.width) return;
+    const x = (e.clientX - r.left) / r.width * W;
+    select(Math.round((x - X0) / STEP));
+  }
+  svg.addEventListener('pointerdown', function (e) { dragging = true; fromPointer(e); });
+  svg.addEventListener('pointermove', function (e) { if (dragging) fromPointer(e); });
+  ['pointerup', 'pointercancel', 'pointerleave'].forEach(function (t) {
+    svg.addEventListener(t, function () { dragging = false; });
+  });
+
+  /* Start on April; draw the curves in the first time the card is seen */
+  place(xOf(3));
+  select(3, { force: true });
+  if (!reduce && 'IntersectionObserver' in window) {
+    svg.classList.add('cf-arm');
+    const io = new IntersectionObserver(function (entries) {
+      if (!entries.some(function (en) { return en.isIntersecting; })) return;
+      io.disconnect();
+      requestAnimationFrame(function () { svg.classList.add('cf-play'); });
+    }, { threshold: 0.35 });
+    io.observe(svg);
+  }
+  console.log('[cashflow] ready. tabs:', tabs.length, '| path length:', Math.round(total)); /* Temporary diagnostic */
+})();
 
 /* Pricing: Monthly / Yearly toggle */
 (function () {
