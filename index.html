@@ -218,21 +218,21 @@
 
         <article class="feature">
           <div class="fm" style="--w:470px;--h:365px" data-w="470" data-h="365"><div class="fm-in">
-            <div class="fa fcard sc" style="left:20px;top:0;width:156px;height:254px;padding-top:33px">
+            <div class="fa fcard sc" id="ovBalCard" role="button" tabindex="0" aria-pressed="false" aria-label="Current balance $236,480, up 8.5%. Tap to compare with last month." style="left:20px;top:0;width:156px;height:254px;padding-top:33px">
               <img src="assets/icon-wallet.png" alt="" width="46" height="45">
-              <p class="sc-t">Current Balance</p>
-              <p class="sc-a">$236,480</p>
-              <p class="sc-d"><img src="assets/icon-arrow-up.png" alt="" width="14" height="14">+8.5%</p>
+              <p class="sc-t" id="ovBalT">Current Balance</p>
+              <p class="sc-a" id="ovBal">$236,480</p>
+              <p class="sc-d"><img src="assets/icon-arrow-up.png" alt="" width="14" height="14"><span id="ovBalD">+8.5%</span></p>
             </div>
-            <div class="fa fcard sc" style="left:299px;top:0;width:167px;height:254px;padding-top:17px">
+            <div class="fa fcard sc" id="ovRevCard" role="button" tabindex="0" aria-pressed="false" aria-label="Total revenue $64,210, up 12.5%. Tap to compare with last month." style="left:299px;top:0;width:167px;height:254px;padding-top:17px">
               <img src="assets/icon-dollar.png" alt="" width="45" height="45">
-              <p class="sc-t">Total Revenue</p>
-              <p class="sc-a">$64,210</p>
+              <p class="sc-t" id="ovRevT">Total Revenue</p>
+              <p class="sc-a" id="ovRev">$64,210</p>
               <img class="sc-curve" src="assets/revenue-curve.png" alt="" width="157" height="117">
-              <p class="sc-g">+12.5%</p>
+              <p class="sc-g" id="ovRevG">+12.5%</p>
             </div>
             <div class="fp" style="left:108px;top:121px;width:247px;height:244px"></div>
-          </div></div>
+          </div><p class="try-hint" id="tryHint" aria-hidden="true"><i></i>Tap the cards to try them</p></div>
           <div class="feat-text">
             <h3>Real-Time Financial Overview</h3>
             <p>A Centralized dashboard displaying current balance, total revenue, and categorized expenses for immediate financial visibility</p>
@@ -292,21 +292,21 @@
         </article>
 
         <article class="feature">
-          <div class="fm" style="--w:430px;--h:330px" data-w="430" data-h="330"><div class="fm-in">
+          <div class="fm" id="expMock" style="--w:430px;--h:330px" data-w="430" data-h="330"><div class="fm-in">
             <div class="fp" style="left:20px;top:35px;width:250px;height:243px"></div>
             <div class="fa f-donut" style="left:75px;top:87px" role="img" aria-label="Expense breakdown donut chart"><span>35%</span></div>
             <div class="fa fcard lg" style="left:227px;top:0;width:201px;height:122px">
               <ul>
-                <li><i class="dot d-wh"></i>Operational cost <em>•</em> <b>$2,000</b></li>
-                <li><i class="dot d-bl"></i>Subscription <em>•</em> <b>$436,000</b></li>
-                <li><i class="dot d-br"></i>Taxes <em>•</em> <b>$300</b></li>
+                <li data-s="3"><i class="dot d-wh"></i>Operational cost <em>•</em> <b>$2,000</b></li>
+                <li data-s="0"><i class="dot d-bl"></i>Subscription <em>•</em> <b>$436,000</b></li>
+                <li data-s="1"><i class="dot d-br"></i>Taxes <em>•</em> <b>$300</b></li>
               </ul>
             </div>
             <div class="fa fcard lg" style="left:239px;top:194px;width:189px;height:132px">
               <ul>
-                <li><i class="dot d-or"></i>Payroll <em>•</em> <b>$12,000</b></li>
-                <li><i class="dot d-nv"></i>Marketing <em>•</em> <b>$6,000</b></li>
-                <li><i class="dot d-gr"></i>Rent <em>•</em> <b>$4,000</b></li>
+                <li data-s="5"><i class="dot d-or"></i>Payroll <em>•</em> <b>$12,000</b></li>
+                <li data-s="2"><i class="dot d-nv"></i>Marketing <em>•</em> <b>$6,000</b></li>
+                <li data-s="4"><i class="dot d-gr"></i>Rent <em>•</em> <b>$4,000</b></li>
               </ul>
             </div>
           </div></div>
@@ -317,16 +317,17 @@
         </article>
 
         <article class="feature">
-          <div class="fm" style="--w:524px;--h:288px" data-w="524" data-h="288"><div class="fm-in">
+          <div class="fm" id="aiMock" style="--w:524px;--h:288px" data-w="524" data-h="288"><div class="fm-in">
             <div class="fp" style="left:0;top:0;width:429px;height:245px"></div>
-            <div class="fa note" style="left:24px;top:20px;width:382px;height:58px"><p>Cash shortfall expected in 3weeks. Review your upcoming expenses.</p></div>
-            <div class="fa note" style="left:24px;top:90px;width:382px;height:60px"><p>Trend analysis shows expenses in marketing are increasing 12% month- over - month</p></div>
+            <div class="fa note note-a" style="left:24px;top:20px;width:382px;height:58px"><p>Cash shortfall expected in 3weeks. Review your upcoming expenses.</p></div>
+            <div class="fa note note-a" style="left:24px;top:90px;width:382px;height:60px"><p>Trend analysis shows expenses in marketing are increasing 12% month- over - month</p></div>
+            <div class="fa note ai-ans" id="aiAns" role="status" aria-live="polite" style="left:24px;top:20px;width:382px;height:130px"><div><p class="ai-txt"></p><span class="ai-foot" hidden>Demo answer</span></div><button type="button" class="ai-x hit" aria-label="Back to alerts">&times;</button></div>
             <div class="fa fcard ask" style="left:143px;top:166px;width:378px;height:122px">
               <p>Type a question . Get instant financial clarity</p>
               <div class="ask-box">
                 <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M19.4 13a7.5 7.5 0 0 0 0-2l2-1.5-2-3.5-2.3.9a7.6 7.6 0 0 0-1.7-1L15 3h-4l-.4 2.9a7.6 7.6 0 0 0-1.7 1L6.6 6 4.6 9.5 6.6 11a7.5 7.5 0 0 0 0 2l-2 1.5 2 3.5 2.3-.9c.5.4 1.1.7 1.7 1L11 21h4l.4-2.9c.6-.3 1.2-.6 1.7-1l2.3.9 2-3.5-2-1.5ZM13 15.5a3.5 3.5 0 1 1 0-7 3.5 3.5 0 0 1 0 7Z"/></svg>
-                <span>Ask AI about my cash flow</span>
-                <img src="assets/icon-send.png" alt="" width="36" height="35">
+                <input class="ask-in" type="text" maxlength="80" placeholder="Ask AI about my cash flow" aria-label="Ask AI about my cash flow" enterkeyhint="send" autocomplete="off">
+                <button type="button" class="ask-send hit" aria-label="Send question"><img src="assets/icon-send.png" alt="" width="36" height="35"></button>
               </div>
             </div>
           </div></div>
@@ -339,9 +340,9 @@
         <article class="feature">
           <div class="fm" style="--w:384px;--h:244px" data-w="384" data-h="244"><div class="fm-in">
             <div class="fp" style="left:20px;top:0;width:247px;height:244px"></div>
-            <div class="fa fcard qa" style="left:108px;top:20px"><span>Add Transaction</span><img src="assets/icon-plus.png" alt="" width="30" height="30"></div>
-            <div class="fa fcard qa" style="left:108px;top:98px"><span>Schedule Payment</span><img src="assets/icon-plus-light.png" alt="" width="30" height="30"></div>
-            <div class="fa fcard qa" style="left:108px;top:176px"><span>Create Invoice</span><img src="assets/icon-plus.png" alt="" width="30" height="30"></div>
+            <div class="fa fcard qa" role="button" tabindex="0" style="left:108px;top:20px"><span>Add Transaction</span><img src="assets/icon-plus.png" alt="" width="30" height="30"></div>
+            <div class="fa fcard qa" role="button" tabindex="0" style="left:108px;top:98px"><span>Schedule Payment</span><img src="assets/icon-plus-light.png" alt="" width="30" height="30"></div>
+            <div class="fa fcard qa" role="button" tabindex="0" style="left:108px;top:176px"><span>Create Invoice</span><img src="assets/icon-plus.png" alt="" width="30" height="30"></div>
           </div></div>
           <div class="feat-text">
             <h3>Quick Action Controls</h3>
