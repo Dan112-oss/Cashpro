@@ -1,121 +1,68 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="en" data-guard="guest">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Create your account | Cashpro</title>
-<meta name="description" content="Create your Cashpro account and take control of your business finances.">
+<title>Start your free trial | Cashpro</title>
+<meta name="description" content="Create your Cashpro account and try it free for 14 days.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Poppins:wght@400;500;600&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="../css/base.css">
+<link rel="stylesheet" href="../css/pages.css">
 <link rel="stylesheet" href="../css/auth.css">
+<script src="../js/utils.js"></script><script src="../js/data.js"></script><script src="../js/auth.js"></script><script src="../js/api.js"></script>
+<noscript><style>html[data-guard] body{visibility:visible}</style></noscript>
 </head>
 <body>
-
-<div class="auth">
-
-  <main class="auth-main">
-    <div class="auth-top">
-      <a href="../index.html" class="logo" aria-label="Cashpro home">
-        <img src="../assets/logo-icon.png" alt="" width="28" height="28">
-        <span class="logo-text">Cash<span>pro</span></span>
-      </a>
-      <p class="auth-switch">Already have an account? <a href="login.html">Log in</a></p>
-    </div>
-    
-    <br />
-    <br /><br />
+<a class="skip-link" href="#main">Skip to content</a>
+<div id="site-header" data-variant="minimal"><noscript><a href="../index.html">Cashpro home</a></noscript></div>
+<main id="main" class="auth">
+  <section class="auth-aside" aria-labelledby="asideT">
+    <span class="eyebrow">14-day free trial</span>
+    <p class="aside-title" id="asideT">See where your money is going, and where it is headed.</p>
+    <ul class="ticks">
+      <li>Live view of your balance, income and spending</li>
+      <li>Cash flow forecast for the months ahead</li>
+      <li>Upcoming payments tracked before they land</li>
+      <li>An AI assistant that answers from your own numbers</li>
+    </ul>
+    <p class="aside-note">Forecasting and the AI assistant are part of Growth and Premium. Starter covers insights and the expense breakdown.</p>
+  </section>
+  <section class="auth-main">
     <div class="auth-card">
       <h1>Create your account</h1>
-      <p class="auth-sub">Start tracking income, expenses and cash flow in one place.</p>
-
-      <form class="auth-form" id="signupForm" novalidate>
-        <div id="formAlert" role="alert" hidden></div>
-
-        <div class="row-2">
-          <div class="field">
-            <label for="fullName">Full name</label>
-            <input class="input" id="fullName" name="fullName" type="text" autocomplete="name" placeholder="Sara Okoye" aria-describedby="err-fullName">
-            <p class="field-error" id="err-fullName"></p>
-          </div>
-          <div class="field">
-            <label for="business">Business name</label>
-            <input class="input" id="business" name="business" type="text" autocomplete="organization" placeholder="Okoye Ventures" aria-describedby="err-business">
-            <p class="field-error" id="err-business"></p>
-          </div>
+      <p class="muted">Already have an account? <a class="link" href="login.html">Log in</a></p>
+      <form data-form="signup" novalidate>
+        <div class="row">
+          <div class="field"><label for="name">Full name</label><input class="input" id="name" name="name" autocomplete="name" placeholder="Alex Morgan" required></div>
+          <div class="field"><label for="company">Company</label><input class="input" id="company" name="company" autocomplete="organization" placeholder="Northwind Studio"><p class="hint">Skip this if you were invited to a team.</p></div>
         </div>
-
-        <div class="field">
-          <label for="email">Work email</label>
-          <input class="input" id="email" name="email" type="email" autocomplete="email" inputmode="email" placeholder="you@company.com" aria-describedby="err-email">
-          <p class="field-error" id="err-email"></p>
-        </div>
-
-        <div class="field">
-          <label for="password">Password</label>
-          <div class="input-wrap">
-            <input class="input has-toggle" id="password" name="password" type="password" autocomplete="new-password" placeholder="At least 8 characters" aria-describedby="pwHint err-password">
-            <button type="button" class="pw-toggle" data-target="password" aria-label="Show password" aria-pressed="false">Show</button>
+        <div class="field"><label for="email">Work email</label><input class="input" id="email" name="email" type="email" autocomplete="email" inputmode="email" placeholder="you@company.com" required></div>
+        <div class="field"><label for="password">Password</label>
+          <div class="pw-wrap"><input class="input" id="password" name="password" type="password" autocomplete="new-password" required><button type="button" class="pw-toggle" data-pw-toggle aria-controls="password" aria-pressed="false">Show</button></div>
+          <div class="meter" data-level="0" aria-hidden="true"><i></i><i></i><i></i><i></i></div>
+          <p class="hint">At least 8 characters, with a letter and a number.</p></div>
+        <div class="plan-box">
+          <div class="field"><label for="plan">Plan</label>
+            <select class="select" id="plan" name="plan">
+              <option value="starter">Starter Plan ($26/month)</option>
+              <option value="growth">Growth ($110/month)</option>
+              <option value="premium">Cashpro Premium ($220/month)</option>
+            </select></div>
+          <div class="seg" role="radiogroup" aria-label="Billing">
+            <label><input type="radio" name="cycle" value="monthly" checked><span>Monthly</span></label>
+            <label><input type="radio" name="cycle" value="yearly"><span>Yearly, save 20%</span></label>
           </div>
-          <div class="meter" id="pwMeter" data-level="0" aria-hidden="true">
-            <i></i><i></i><i></i><i></i>
-            <span class="meter-label" id="pwLabel"></span>
-          </div>
-          <p class="hint" id="pwHint">Use 8+ characters with a mix of letters and numbers.</p>
-          <p class="field-error" id="err-password"></p>
+          <p class="note" id="planNote" style="margin-top:12px"></p>
         </div>
-
-        <fieldset class="plan-pick">
-          <legend>Choose a plan</legend>
-          <div class="plan-pick-grid">
-            <label class="plan-opt">
-              <input type="radio" name="plan" value="starter">
-              <span class="po-body"><b>Starter</b><i>$26 / month</i></span>
-            </label>
-            <label class="plan-opt">
-              <input type="radio" name="plan" value="growth" checked>
-              <span class="po-body"><b>Growth</b><i>$110 / month</i><em>Most Popular</em></span>
-            </label>
-            <label class="plan-opt">
-              <input type="radio" name="plan" value="premium">
-              <span class="po-body"><b>Premium</b><i>$220 / month</i></span>
-            </label>
-          </div>
-        </fieldset>
-
-        <div class="field">
-          <label class="check" for="terms">
-            <input type="checkbox" id="terms" name="terms" aria-describedby="err-terms">
-            <span>I agree to the <a href="terms.html">Terms</a> and <a href="privacy.html">Privacy Policy</a>.</span>
-          </label>
-          <p class="field-error" id="err-terms"></p>
-        </div>
-
-        <button type="submit" class="btn btn-block" id="submitBtn">Start Free Trial</button>
+        <div class="field is-check"><label class="check" for="terms"><input type="checkbox" id="terms" name="terms"><span>I agree to the <a class="link" href="terms.html" target="_blank" rel="noopener">Terms</a> and <a class="link" href="privacy.html" target="_blank" rel="noopener">Privacy Policy</a>.</span></label></div>
+        <button class="btn btn-block" type="submit">Start free trial</button>
       </form>
-
-      <p class="auth-foot">You'll be the Owner of this workspace. You can invite your team later.</p>
     </div>
-  </main>
-
-  <aside class="auth-side" aria-hidden="true">
-    <div class="side-copy">
-      <h2>Everything your business needs to stay financially in control</h2>
-      <p>Replace spreadsheet chaos and month-end panic with one clear dashboard.</p>
-    </div>
-    <ul class="side-points">
-      <li>See your real cash position at any moment</li>
-      <li>Forecast cash gaps before they happen</li>
-      <li>Schedule and track every payment</li>
-      <li>Get AI insights on spending and growth</li>
-    </ul>
-    <div class="side-shot"><img src="../assets/dashboard.png" alt="" width="824" height="556"></div>
-  </aside>
-
-</div>
-
-<script src="../js/data.js"></script>
-<script src="../js/auth.js"></script>
+  </section>
+</main>
+<div id="site-footer"></div>
+<script src="../js/site.js"></script><script src="../js/forms.js"></script>
 </body>
 </html>

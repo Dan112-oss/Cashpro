@@ -1,14 +1,55 @@
 <!DOCTYPE html>
-<html>
-
+<html lang="en">
 <head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title></title>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Contact | Cashpro</title>
+<meta name="description" content="Send the Cashpro team a message about pricing, support or integrations.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../css/base.css">
+<link rel="stylesheet" href="../css/pages.css">
+<script src="../js/utils.js"></script><script src="../js/data.js"></script><script src="../js/auth.js"></script><script src="../js/api.js"></script>
+<noscript><style>html[data-guard] body{visibility:visible}</style></noscript>
 </head>
-
 <body>
-  
+<a class="skip-link" href="#main">Skip to content</a>
+<div id="site-header"><noscript><a href="../index.html">Cashpro home</a></noscript></div>
+<main id="main">
+  <section class="page-hero container">
+    <span class="eyebrow">Contact</span>
+    <h1>Talk to us</h1>
+    <p class="lead">Questions about pricing, your account or a feature? Send a message and we will reply by email.</p>
+  </section>
+  <section class="section container">
+    <div class="split">
+      <div class="card form-card">
+        <h2>Send a message</h2>
+        <form data-form="contact" novalidate>
+          <div class="row">
+            <div class="field"><label for="name">Full name</label><input class="input" id="name" name="name" autocomplete="name" required></div>
+            <div class="field"><label for="email">Email</label><input class="input" id="email" name="email" type="email" autocomplete="email" inputmode="email" required></div>
+          </div>
+          <div class="field"><label for="topic">Topic</label><select class="select" id="topic" name="topic"><option value="general">General question</option><option value="sales">Sales and pricing</option><option value="support">Support</option><option value="integration">Integration request</option><option value="press">Press</option></select></div>
+          <div class="field"><label for="message">Message</label><textarea class="textarea" id="message" name="message" maxlength="1000" required></textarea><p class="hint">Up to 1,000 characters.</p></div>
+          <div class="hp" aria-hidden="true"><label for="website">Website</label><input type="text" id="website" name="website" tabindex="-1" autocomplete="off"></div>
+          <button class="btn btn-block" type="submit">Send message</button>
+        </form>
+      </div>
+      <div>
+        <h2>Before you write</h2>
+        <ul class="side-list" style="margin-top:16px">
+          <li><a href="../index.html#pricing">Compare plans and pricing</a></li>
+          <li><a href="../index.html#resource">Read the frequently asked questions</a></li>
+          <li><a href="demo.html">Try the live demo</a></li>
+          <li><a href="integrations.html">See the integrations roadmap</a></li>
+        </ul>
+      </div>
+    </div>
+  </section>
+</main>
+<div id="site-footer"></div>
+<script src="../js/site.js"></script><script src="../js/forms.js"></script>
 </body>
-
 </html>

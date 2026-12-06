@@ -114,7 +114,7 @@
     afterLoginUrl: function () { return CP.url(safeNext(CP.params().get('next'))); },
     safeNext: safeNext,
 
-    /* signup({ name, email, password, company, plan, terms }) -> user.   Throws ApiError('validation', {fields}). */
+    /* signup({ name, email, password, company, plan, cycle:'monthly'|'yearly', terms }) -> user.   Throws ApiError('validation', {fields}). */
     signup: async function (f) {
       f = f || {};
       var name = String(f.name || '').trim(), email = norm(f.email), company = String(f.company || '').trim();
@@ -134,7 +134,7 @@
         if (m) { m.status = 'active'; m.userId = user.id; m.name = user.name; m.joinedAt = D.today(); }
         user.companyId = invite.companyId; saveCompany(invite.companyId, data); db.remove('invite:' + email);
       } else {
-        var co = { id: CP.uid('c'), name: company.slice(0, 80), plan: plan, cycle: 'monthly', status: 'trial',
+        var co = { id: CP.uid('c'), name: company.slice(0, 80), plan: plan, cycle: f.cycle === 'yearly' ? 'yearly' : 'monthly', status: 'trial',
                    trialEndsAt: D.addDays(D.today(), CP.TRIAL_DAYS), createdAt: D.today(), isDemo: false, paymentMethod: null };
         saveCompany(co.id, CP.seed.build({ company: co, owner: { id: user.id, name: user.name, email: email } }));
         user.companyId = co.id;

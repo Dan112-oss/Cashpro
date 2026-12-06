@@ -1,14 +1,54 @@
 <!DOCTYPE html>
-<html>
-
+<html lang="en">
 <head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title></title>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Live demo | Cashpro</title>
+<meta name="description" content="Explore Cashpro with sample data, or request a guided walkthrough.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../css/base.css">
+<link rel="stylesheet" href="../css/pages.css">
+<script src="../js/utils.js"></script><script src="../js/data.js"></script><script src="../js/auth.js"></script><script src="../js/api.js"></script>
+<noscript><style>html[data-guard] body{visibility:visible}</style></noscript>
 </head>
-
 <body>
-  
+<a class="skip-link" href="#main">Skip to content</a>
+<div id="site-header"><noscript><a href="../index.html">Cashpro home</a></noscript></div>
+<main id="main">
+  <section class="page-hero container">
+    <span class="eyebrow">Live demo</span>
+    <h1>Try Cashpro with sample data</h1>
+    <p class="lead">Open a ready-made workspace for a fictional studio. There is nothing to sign up for, and nothing you do leaves your browser.</p>
+    <div class="page-actions"><button type="button" class="btn" data-demo-start>Open the live demo</button><a class="btn btn-ghost" href="signup.html">Start free trial</a></div>
+  </section>
+  <section class="section container" aria-labelledby="tryT">
+    <div class="section-head"><h2 id="tryT">What you can try</h2></div>
+    <div class="cards"><article class="card info-card"><img src="../assets/sol-wallet.png" alt="" width="48" height="48"><h3>Live cash overview</h3><p>Balance, income and spending for this month and last.</p></article><article class="card info-card"><img src="../assets/sol-trend.png" alt="" width="48" height="48"><h3>Cash flow forecast</h3><p>A month-by-month projection built from your recent history.</p></article><article class="card info-card"><img src="../assets/sol-file.png" alt="" width="48" height="48"><h3>Scheduled payments</h3><p>See what is due, mark payments as paid and reschedule them.</p></article><article class="card info-card"><img src="../assets/sol-pie.png" alt="" width="48" height="48"><h3>Expense breakdown</h3><p>Where your money goes, by category.</p></article><article class="card info-card"><img src="../assets/sol-ai.png" alt="" width="48" height="48"><h3>AI insights</h3><p>Alerts and plain-English answers worked out from your own numbers.</p></article><article class="card info-card"><img src="../assets/sol-money.png" alt="" width="48" height="48"><h3>Team and approvals</h3><p>Roles for your team and sign-off on larger spend.</p></article></div>
+  </section>
+  <section class="section container" aria-labelledby="walkT">
+    <div class="split">
+      <div>
+        <h2 id="walkT">Prefer a walkthrough?</h2>
+        <p class="lead" style="margin:12px 0 20px">Tell us a little about your business and we will arrange a guided tour.</p>
+        <ul class="ticks"><li>See how Cashpro fits the way you work</li><li>Ask questions about plans and features</li><li>No commitment</li></ul>
+      </div>
+      <div class="card form-card">
+        <h2>Request a walkthrough</h2>
+        <form data-form="demo-request" novalidate>
+          <div class="field"><label for="name">Full name</label><input class="input" id="name" name="name" autocomplete="name" required></div>
+          <div class="field"><label for="email">Work email</label><input class="input" id="email" name="email" type="email" autocomplete="email" inputmode="email" required></div>
+          <div class="field"><label for="company">Company</label><input class="input" id="company" name="company" autocomplete="organization" required></div>
+          <div class="field"><label for="teamSize">Team size</label><select class="select" id="teamSize" name="teamSize"><option value="1-10">1 to 10</option><option value="11-50">11 to 50</option><option value="51-200">51 to 200</option><option value="200+">More than 200</option></select></div>
+          <div class="hp" aria-hidden="true"><label for="website">Website</label><input type="text" id="website" name="website" tabindex="-1" autocomplete="off"></div>
+          <button class="btn btn-block" type="submit">Request walkthrough</button>
+        </form>
+      </div>
+    </div>
+  </section>
+</main>
+<div id="site-footer"></div>
+<script src="../js/site.js"></script><script src="../js/forms.js"></script>
 </body>
-
 </html>

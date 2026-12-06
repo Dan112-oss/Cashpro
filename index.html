@@ -23,10 +23,12 @@
       <li><a href="#features">Features</a></li>
       <li><a href="#pricing">Pricing</a></li>
       <li><a href="#resource">Resource</a></li>
-      <li class="nav-cta-mobile"><a href="#" class="btn">Start Free Trial</a></li>
+      <li class="nav-login-mobile"><a href="pages/login.html">Log in</a></li>
+      <li class="nav-cta-mobile"><a href="pages/signup.html" class="btn">Start Free Trial</a></li>
     </ul>
 
-    <a href="#" class="btn nav-cta">Start Free Trial</a>
+    <a href="pages/login.html" class="nav-login">Log in</a>
+    <a href="pages/signup.html" class="btn nav-cta">Start Free Trial</a>
 
     <button class="menu-toggle" id="menuToggle" aria-label="Open menu" aria-expanded="false" aria-controls="navLinks">
       <span></span><span></span><span></span>
@@ -55,8 +57,8 @@
       </div>
 
       <div class="hero-actions">
-        <a href="#" class="btn">Start Free Trial</a>
-        <a href="#" class="btn btn-ghost">View Demo</a>
+        <a href="pages/signup.html" class="btn">Start Free Trial</a>
+        <a href="pages/demo.html" class="btn btn-ghost">View Demo</a>
       </div>
     </div>
 
@@ -396,7 +398,7 @@
             <li>Expense breakdown</li>
             <li>Expense breakdown</li>
           </ul>
-          <a href="#" class="btn btn-ghost btn-plan">Get Started</a>
+          <a href="pages/signup.html?plan=starter" class="btn btn-ghost btn-plan" data-plan-link="starter">Get Started</a>
         </article>
 
         <article class="plan">
@@ -411,7 +413,7 @@
             <li>Interact AI chatbot for finance queries</li>
             <li>Detailed financial reports + analytics</li>
           </ul>
-          <a href="#" class="btn">Upgrade to Growth</a>
+          <a href="pages/signup.html?plan=growth" class="btn" data-plan-link="growth">Upgrade to Growth</a>
         </article>
 
         <article class="plan">
@@ -426,7 +428,7 @@
             <li>Priority AI support + onboarding</li>
             <li>Team management and roles for financial approval</li>
           </ul>
-          <a href="#" class="btn btn-ghost btn-plan">Go Premium</a>
+          <a href="pages/signup.html?plan=premium" class="btn btn-ghost btn-plan" data-plan-link="premium">Go Premium</a>
         </article>
       </div>
     </div>
@@ -526,18 +528,18 @@
             <li><a href="#product">Overview</a></li>
             <li><a href="#features">Features</a></li>
             <li><a href="#pricing">Pricing</a></li>
-            <li><a href="#">Insights &amp; Analytics</a></li>
-            <li><a href="#">Forecasting</a></li>
+            <li><a href="#features">Insights &amp; Analytics</a></li>
+            <li><a href="#features">Forecasting</a></li>
           </ul>
         </nav>
         <nav aria-label="Company">
           <h4>Company</h4>
           <ul>
-            <li><a href="#">About</a></li>
-            <li><a href="#">Integrations</a></li>
-            <li><a href="#">Contact</a></li>
-            <li><a href="#">Privacy Policy</a></li>
-            <li><a href="#">Terms</a></li>
+            <li><a href="pages/about.html">About</a></li>
+            <li><a href="pages/integrations.html">Integrations</a></li>
+            <li><a href="pages/contact.html">Contact</a></li>
+            <li><a href="pages/privacy.html">Privacy Policy</a></li>
+            <li><a href="pages/terms.html">Terms</a></li>
           </ul>
         </nav>
         <p class="footer-copy">2026 Cashpro. All rights reserved.</p>
@@ -546,6 +548,9 @@
   </div>
 </footer>
 
+<script src="js/utils.js"></script>
+<script src="js/data.js"></script>
+<script src="js/auth.js"></script>
 <script src="main.js"></script>
 </body>
 </html>

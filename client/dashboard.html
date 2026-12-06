@@ -1,0 +1,42 @@
+<!DOCTYPE html>
+<html lang="en" data-guard="app">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Dashboard | Cashpro</title>
+<meta name="robots" content="noindex">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../css/base.css">
+<script src="../js/utils.js"></script><script src="../js/data.js"></script><script src="../js/auth.js"></script><script src="../js/api.js"></script>
+<noscript><style>html[data-guard] body{visibility:visible}</style></noscript>
+</head>
+<body>
+<!-- PLACEHOLDER: this page is replaced by the real dashboard in Phase 3. It only proves sign-in and the data layer work. -->
+<main class="container" style="max-width:720px;padding-top:48px;padding-bottom:48px" id="main">
+  <p class="muted" id="who"></p>
+  <h1 style="margin:6px 0 20px">Your workspace is ready</h1>
+  <div class="alert alert-info">The full dashboard arrives in the next phase. Everything below is already coming from the data layer.</div>
+  <div class="card" style="margin-bottom:16px"><p class="muted">Combined balance</p><p style="font-size:34px;font-weight:600" id="bal" class="num">&hellip;</p><p class="muted" id="month"></p></div>
+  <div class="card" style="margin-bottom:24px"><h2 style="font-size:18px;margin-bottom:10px">Latest transactions</h2><ul id="recent"></ul></div>
+  <button type="button" class="btn btn-ghost btn-sm" id="out">Log out</button>
+</main>
+<script>
+(async function () {
+  var CP = window.CashPro, me = await CP.auth.ready();
+  document.getElementById('who').textContent = me.name + ' · ' + me.companyName + ' · ' + me.role + (me.isDemo ? ' · demo' : '');
+  if (new URLSearchParams(location.search).get('denied')) CP.toast('Your role does not have access to that page.', { type: 'error' });
+  try {
+    var s = await CP.api.dashboard.summary();
+    document.getElementById('bal').textContent = CP.fmt.money(s.balance);
+    document.getElementById('month').textContent = 'This month: ' + CP.fmt.money(s.thisMonth.inflow) + ' in, ' + CP.fmt.money(s.thisMonth.outflow) + ' out';
+    document.getElementById('recent').innerHTML = s.recent.map(function (t) {
+      return '<li style="display:flex;justify-content:space-between;gap:12px;padding:8px 0;border-top:1px solid var(--line)"><span>' + CP.esc(t.description) + '</span><span class="num ' + (t.amount < 0 ? 'neg' : 'pos') + '">' + CP.fmt.money(t.amount, { signed: true }) + '</span></li>';
+    }).join('');
+  } catch (e) { document.getElementById('bal').textContent = e.message; }
+  document.getElementById('out').addEventListener('click', function () { CP.auth.logout('pages/login.html?out=1'); });
+})();
+</script>
+</body>
+</html>

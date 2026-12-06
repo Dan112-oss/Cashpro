@@ -200,6 +200,10 @@ fitViz();
         o.classList.toggle('is-active', on);
         o.setAttribute('aria-pressed', on);
       });
+      /* The plan buttons carry the chosen billing cycle to the sign-up page */
+      pricing.querySelectorAll('[data-plan-link]').forEach(function (a) {
+        a.href = 'pages/signup.html?plan=' + a.dataset.planLink + (btn.dataset.billing === 'yearly' ? '&cycle=yearly' : '');
+      });
     });
   });
 })();
@@ -719,4 +723,15 @@ document.querySelectorAll('.faq-q').forEach(function (q) {
       onKey(row, fire);
     });
   })();
+})();
+
+/* Signed-in visitors: the header and hero offer the dashboard instead of sign-up */
+(function () {
+  const CP = window.CashPro;
+  if (!CP || !CP.auth || !CP.auth.current()) return;
+  document.querySelectorAll('.nav-cta, .nav-cta-mobile .btn, .hero .btn:not(.btn-ghost)').forEach(function (a) {
+    a.textContent = 'Go to Dashboard';
+    a.href = CP.url('app/dashboard.html');
+  });
+  document.querySelectorAll('.nav-login, .nav-login-mobile').forEach(function (el) { el.remove(); });
 })();
