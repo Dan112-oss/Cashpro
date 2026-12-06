@@ -101,10 +101,10 @@
 
   /* ---------- seed ----------
      CP.seed.build({ company, owner:{id,name,email}, sample:true }) -> one company's whole dataset.
-     Seven months of history ending this month (this month is squeezed into the days so far, so
+     Twelve months of history ending this month (this month is squeezed into the days so far, so
      the numbers always look like a full month), plus upcoming payments, a team and approvals. */
-  var MONTH_IN  = [41000, 45000, 52000, 60000, 56000, 49000, 64210];
-  var MONTH_OUT = [38000, 47000, 41000, 32000, 44000, 51000, 36000];
+  var MONTH_IN  = [34000, 36500, 39000, 38000, 40500, 41000, 45000, 52000, 60000, 56000, 49000, 64210];
+  var MONTH_OUT = [31000, 33500, 35000, 34500, 36000, 38000, 47000, 41000, 32000, 44000, 51000, 36000];
   var CUSTOMERS = ['Northwind Traders', 'Acme Retail', 'Bluebird Studio', 'Harbor & Co', 'Summit Logistics', 'Greenleaf Market', 'Orbit Labs', 'Pioneer Dental'];
   var VENDORS = {
     Subscription: ['Google Workspace', 'AWS', 'Slack', 'Figma', 'Notion'],
@@ -136,8 +136,8 @@
       function add(date, desc, cat, amount, status) {
         txns.push({ id: 't_' + (++n), date: date, description: desc, category: cat, amount: amount, account: 'acc_main', status: status || 'cleared' });
       }
-      for (var mi = 0; mi < 7; mi++) {
-        var key = D.addMonthKey(thisKey, mi - 6), isNow = mi === 6;
+      for (var mi = 0; mi < 12; mi++) {
+        var key = D.addMonthKey(thisKey, mi - 11), isNow = mi === 11;
         var maxDay = isNow ? dayToday : D.daysInMonth(key);
         var day = function (d0) { return key + '-' + (Math.min(Math.max(d0, 1), maxDay) < 10 ? '0' : '') + Math.min(Math.max(d0, 1), maxDay); };
 
@@ -150,7 +150,7 @@
 
         /* money out: category shares wobble a little, Marketing creeps up month by month */
         var outCats = CP.categories.filter(function (c) { return c.kind === 'out'; });
-        var shares = outCats.map(function (c) { return c.weight * (0.92 + rnd() * 0.16) * (c.id === 'Marketing' ? 1 + 0.07 * mi : 1); });
+        var shares = outCats.map(function (c) { return c.weight * (0.92 + rnd() * 0.16) * (c.id === 'Marketing' ? 1 + 0.07 * Math.max(0, mi - 5) : 1); });
         var totals = split(MONEY_OUT(mi), shares);
         outCats.forEach(function (c, ci) {
           var t = totals[ci];

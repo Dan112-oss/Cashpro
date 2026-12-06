@@ -112,6 +112,14 @@ h3 { font-size: 18px; }
 .meter[data-level="4"] i { background: var(--green); }
 .hp { position: absolute; left: -9999px; width: 1px; height: 1px; overflow: hidden; }   /* honeypot field */
 
+/* Segmented control: <div class="seg"><label><input type="radio" name="x"><span>One</span></label>...</div> */
+.seg { display: inline-flex; padding: 3px; border: 1px solid var(--line); border-radius: 999px; background: var(--surface-2); }
+.seg label { position: relative; cursor: pointer; }
+.seg input { position: absolute; opacity: 0; inset: 0; cursor: pointer; }
+.seg span { display: block; padding: 7px 16px; border-radius: 999px; font-size: 14px; font-weight: 500; color: var(--muted); transition: background .2s, color .2s; }
+.seg input:checked + span { background: var(--orange); color: #fff; }
+.seg input:focus-visible + span { outline: 2px solid #fff; outline-offset: 2px; }
+
 /* ---------- Cards, badges, alerts ---------- */
 .card { background: var(--surface); border: 1px solid rgba(255, 255, 255, 0.06); border-radius: 14px; padding: 24px; }
 .divider { height: 1px; background: var(--line); border: 0; margin: 20px 0; }

@@ -1,0 +1,61 @@
+<!DOCTYPE html>
+<html lang="en" data-guard="app">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Transactions | Cashpro</title>
+<meta name="robots" content="noindex">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../css/base.css">
+<link rel="stylesheet" href="../css/app.css">
+<script src="../js/utils.js"></script><script src="../js/data.js"></script><script src="../js/auth.js"></script><script src="../js/api.js"></script>
+<noscript><style>html[data-guard] body{visibility:visible}</style></noscript>
+</head>
+<body data-page="transactions">
+<a class="skip-link" href="#main">Skip to content</a>
+<div class="app">
+  <aside class="sidebar" id="sidebar" aria-label="Sidebar"></aside>
+  <div class="app-main">
+    <header class="topbar" id="topbar"></header>
+    <div class="scrim" id="scrim"></div>
+    <main id="main" class="content" tabindex="-1">
+      <div id="app-banner"></div>
+      <div class="page-head">
+        <div><h1>Transactions</h1><p>Every payment in and out of your business.</p></div>
+        <div class="head-actions"><button type="button" class="btn btn-sm btn-ghost" id="exportBtn">Export CSV</button><button type="button" class="btn btn-sm" id="addBtn">+ Add transaction</button></div>
+      </div>
+      <form class="filters" id="filters" role="search" aria-label="Filter transactions" novalidate>
+        <div class="field f-search"><label for="q">Search</label><input class="input" id="q" type="search" placeholder="Description or category" autocomplete="off"></div>
+        <div class="field"><label for="fType">Type</label><select class="select" id="fType"><option value="">All</option><option value="in">Money in</option><option value="out">Money out</option></select></div>
+        <div class="field f-more"><label for="fCat">Category</label><select class="select" id="fCat"></select></div>
+        <div class="field f-more"><label for="fStatus">Status</label><select class="select" id="fStatus"><option value="">Any status</option><option value="cleared">Cleared</option><option value="pending">Pending</option></select></div>
+        <div class="field f-more"><label for="fFrom">From</label><input class="input" id="fFrom" type="date"></div>
+        <div class="field f-more"><label for="fTo">To</label><input class="input" id="fTo" type="date"></div>
+      </form>
+      <div class="f-bar"><button type="button" class="btn btn-sm btn-ghost filters-toggle" id="fToggle" aria-expanded="false" aria-controls="filters">More filters</button><button type="button" class="btn btn-sm btn-ghost" id="fClear" hidden>Clear filters</button></div>
+      <div class="sum-strip" aria-label="Totals for the current filter">
+        <div><span>Transactions</span><b id="sCount" class="num">&ndash;</b></div>
+        <div><span>Money in</span><b id="sIn" class="num pos">&ndash;</b></div>
+        <div><span>Money out</span><b id="sOut" class="num neg">&ndash;</b></div>
+        <div><span>Net</span><b id="sNet" class="num">&ndash;</b></div>
+      </div>
+      <section class="panel" aria-label="Transactions">
+        <div id="tblWrap" class="table-wrap">
+          <table class="table" id="tbl">
+            <caption class="sr-only-cap">Transactions, sortable by date, description, category and amount</caption>
+            <thead><tr><th scope="col" data-col="date" aria-sort="none"><button type="button" class="sort-btn" data-sort="date">Date <span class="arr" aria-hidden="true">&#9660;</span></button></th><th scope="col" data-col="description" aria-sort="none"><button type="button" class="sort-btn" data-sort="description">Description <span class="arr" aria-hidden="true">&#9660;</span></button></th><th scope="col" data-col="category" aria-sort="none"><button type="button" class="sort-btn" data-sort="category">Category <span class="arr" aria-hidden="true">&#9660;</span></button></th><th scope="col">Status</th><th scope="col" data-col="amount" aria-sort="none" class="r"><button type="button" class="sort-btn" data-sort="amount" style="margin-left:auto">Amount <span class="arr" aria-hidden="true">&#9660;</span></button></th><th scope="col"><span class="sr-only">Actions</span></th></tr></thead>
+            <tbody id="rows"><tr><td colspan="6"><div class="skeleton skel-row" style="width:80%"></div><div class="skeleton skel-row" style="width:65%"></div><div class="skeleton skel-row" style="width:72%"></div></td></tr></tbody>
+          </table>
+        </div>
+        <div id="empty" hidden></div>
+        <div class="pager" id="pager"><span id="range"></span><div class="btns"><button type="button" class="btn btn-sm btn-ghost" id="prev">Previous</button><span id="pageOf" style="align-self:center"></span><button type="button" class="btn btn-sm btn-ghost" id="next">Next</button></div></div>
+      </section>
+      <p class="sr-only" id="live" aria-live="polite"></p>
+    </main>
+  </div>
+</div>
+<script src="../js/layout.js"></script><script src="../js/quick.js"></script><script src="../js/pages/transactions.js"></script>
+</body>
+</html>
