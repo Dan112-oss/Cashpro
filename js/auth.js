@@ -1,317 +1,259 @@
-/* ==========================================================
-   Cashpro - auth.js
-   PART 1  CashproAuth: signup / login / logout / session (front-end demo)
-   PART 2  Page behaviour for pages/signup.html and pages/login.html
+/* CashPro accounts and sessions  (js/auth.js)
+   DEMO ONLY. Accounts live in this browser, so this is a working simulation, not real security:
+   anyone with access to the browser can edit its storage. Passwords are never stored as plain text
+   (PBKDF2 where the browser allows it), but a real launch needs a server doing this work.
+   The function names and error codes are the contract a real backend would keep.
 
-   IMPORTANT: this stores accounts in the browser (localStorage) so the
-   site works with no backend. It is a DEMO. A real backend must replace
-   PART 1 before launch: passwords must never be verified in the browser.
-   ========================================================== */
-(function () {
+   Guard a page by putting attributes on <html> and loading utils.js, data.js, auth.js in <head>:
+     <html data-guard="app">                          signed-in pages
+     <html data-guard="app" data-roles="owner,admin">  signed-in pages for some roles only
+     <html data-guard="guest">                          login/signup (signed-in people are sent to the dashboard) */
+(function (w, d) {
   'use strict';
+  var CP = w.CashPro, db = CP.db, D = CP.date, Err = CP.ApiError;
+  var SESSION_HOURS = 12, REMEMBER_DAYS = 30, MAX_FAILS = 5, LOCK_SECONDS = 30, RESET_MINUTES = 30, ITER = 100000;
 
-  var C = window.CASHPRO;
-  var KEY_USERS = 'cashpro_users';
-  var KEY_SESSION = 'cashpro_session';
-  var mem = {}; /* fallback if the browser blocks storage (private mode, etc.) */
+  var PERMS = {
+    owner:      ['read', 'write', 'approve', 'team', 'billing', 'settings'],
+    admin:      ['read', 'write', 'approve', 'team', 'billing', 'settings'],
+    accountant: ['read', 'write', 'approve'],
+    viewer:     ['read']
+  };
+  CP.perms = function (role, perm) { return !!PERMS[role] && PERMS[role].indexOf(perm) >= 0; };
 
-  /* ---------- storage helpers ---------- */
-  function read(store, key) {
-    try { return window[store].getItem(key); } catch (e) { return mem[store + key] || null; }
+  /* ---------- password hashing ---------- */
+  var hex = function (buf) { return Array.prototype.map.call(new Uint8Array(buf), function (b) { return ('0' + b.toString(16)).slice(-2); }).join(''); };
+  function randHex(n) {
+    var a = new Uint8Array(n);
+    if (w.crypto && w.crypto.getRandomValues) w.crypto.getRandomValues(a); else for (var i = 0; i < n; i++) a[i] = Math.floor(Math.random() * 256);
+    return hex(a.buffer);
   }
-  function write(store, key, val) {
-    try { window[store].setItem(key, val); } catch (e) { mem[store + key] = val; }
+  function weakHash(s) {   /* only used when the browser has no crypto.subtle (some http pages) */
+    var h = 2166136261, i, r;
+    for (r = 0; r < 5000; r++) for (i = 0; i < s.length; i++) { h ^= s.charCodeAt(i) + r; h = Math.imul(h, 16777619); }
+    return (h >>> 0).toString(16);
   }
-  function remove(store, key) {
-    try { window[store].removeItem(key); } catch (e) { delete mem[store + key]; }
-  }
-  function getUsers() {
-    try { return JSON.parse(read('localStorage', KEY_USERS) || '[]'); } catch (e) { return []; }
-  }
-  function saveUsers(list) { write('localStorage', KEY_USERS, JSON.stringify(list)); }
-
-  /* ---------- hashing (demo-grade) ---------- */
-  function randomHex(bytes) {
-    var out = '', arr;
-    if (window.crypto && crypto.getRandomValues) {
-      arr = crypto.getRandomValues(new Uint8Array(bytes));
-      for (var i = 0; i < arr.length; i++) out += ('0' + arr[i].toString(16)).slice(-2);
-      return out;
+  async function hashPw(pw, salt) {
+    if (w.crypto && w.crypto.subtle && w.TextEncoder) {
+      try {
+        var key = await w.crypto.subtle.importKey('raw', new TextEncoder().encode(pw), 'PBKDF2', false, ['deriveBits']);
+        var bits = await w.crypto.subtle.deriveBits({ name: 'PBKDF2', salt: new TextEncoder().encode(salt), iterations: ITER, hash: 'SHA-256' }, key, 256);
+        return 'pbkdf2$' + ITER + '$' + salt + '$' + hex(bits);
+      } catch (e) { /* fall through */ }
     }
-    for (var j = 0; j < bytes; j++) out += ('0' + Math.floor(Math.random() * 256).toString(16)).slice(-2);
-    return out;
+    return 'weak$0$' + salt + '$' + weakHash(pw + salt);
   }
-  function hash(text) {
-    if (window.crypto && crypto.subtle && window.TextEncoder) {
-      return crypto.subtle.digest('SHA-256', new TextEncoder().encode(text)).then(function (buf) {
-        return Array.prototype.map.call(new Uint8Array(buf), function (b) { return ('0' + b.toString(16)).slice(-2); }).join('');
-      });
-    }
-    /* crypto.subtle only exists on https / localhost. Plain fallback keeps the demo working elsewhere. */
-    return Promise.resolve('x' + btoa(unescape(encodeURIComponent(text))));
+  async function makePw(pw) { return hashPw(pw, randHex(16)); }
+  async function checkPw(pw, stored) {
+    var p = String(stored || '').split('$'); if (p.length !== 4) return false;
+    var again = await hashPw(pw, p[2]);
+    if (again.split('$')[0] !== p[0]) return false;     /* stored with a method this browser cannot reproduce */
+    var a = again, b = stored, diff = a.length ^ b.length;
+    for (var i = 0; i < Math.max(a.length, b.length); i++) diff |= (a.charCodeAt(i) || 0) ^ (b.charCodeAt(i) || 0);
+    return diff === 0;
   }
-  function makeUser(d) {
-    var salt = randomHex(8);
-    return hash(salt + d.password).then(function (h) {
-      return {
-        id: 'u_' + Date.now().toString(36) + randomHex(3),
-        name: d.name, business: d.business, email: normEmail(d.email),
-        plan: d.plan || 'starter', role: d.role || 'owner',
-        salt: salt, hash: h, createdAt: new Date().toISOString()
-      };
-    });
-  }
-  function normEmail(e) { return String(e || '').trim().toLowerCase(); }
 
-  /* ---------- seed the demo account once ---------- */
-  var ready = (function () {
-    var d = C.demoUser, list = getUsers();
-    if (list.some(function (u) { return u.email === normEmail(d.email); })) return Promise.resolve();
-    return makeUser(d).then(function (u) { list.push(u); saveUsers(list); });
-  })();
+  /* ---------- stores ---------- */
+  var norm = function (e) { return String(e || '').trim().toLowerCase(); };
+  var users = function () { return db.get('users', []); };
+  var saveUsers = function (u) { db.set('users', u); };
+  var loadCompany = function (id) { return db.get('company:' + id); };
+  var saveCompany = function (id, data) { db.set('company:' + id, data); };
+  var fieldErr = function (fields) { return Err('validation', 'Please fix the highlighted fields.', { fields: fields }); };
 
-  /* ---------- session ---------- */
-  function startSession(u, remember) {
-    remove('localStorage', KEY_SESSION);
-    remove('sessionStorage', KEY_SESSION);
-    var s = { id: u.id, name: u.name, business: u.business, email: u.email, role: u.role, plan: u.plan, at: Date.now() };
-    write(remember ? 'localStorage' : 'sessionStorage', KEY_SESSION, JSON.stringify(s));
+  function startSession(user, remember) {
+    var s = { uid: user.id, v: user.sv || 0, exp: Date.now() + (remember ? REMEMBER_DAYS * 864e5 : SESSION_HOURS * 36e5) };
+    db.session.remove('session'); db.remove('session');
+    (remember ? db : db.session).set('session', s);
+  }
+  function readSession() {
+    var s = db.session.get('session') || db.get('session');
+    if (!s || !s.exp || s.exp < Date.now()) return null;
     return s;
   }
-  function current() {
-    var raw = read('sessionStorage', KEY_SESSION) || read('localStorage', KEY_SESSION);
-    if (!raw) return null;
-    try { return JSON.parse(raw); } catch (e) { return null; }
-  }
-  function logout(goToLogin) {
-    remove('localStorage', KEY_SESSION);
-    remove('sessionStorage', KEY_SESSION);
-    if (goToLogin !== false) window.location.href = C.routes.login;
-  }
 
-  /* Call at the top of every /app/ page */
-  function requireAuth() {
-    if (current()) return true;
-    var m = window.location.pathname.match(/(app|pages)\/[\w-]+\.html$/);
-    window.location.replace(C.routes.login + (m ? '?next=' + encodeURIComponent(m[0]) : ''));
-    return false;
-  }
-
-  /* ---------- account actions ---------- */
-  function signup(d) {
-    return ready.then(function () {
-      var list = getUsers();
-      if (list.some(function (u) { return u.email === normEmail(d.email); })) {
-        return { ok: false, field: 'email', error: 'An account with this email already exists. Try logging in.' };
+  /* One call that returns the signed-in user's record and their company's data (the api uses this too) */
+  function context() {
+    var s = readSession(); if (!s) return null;
+    var user = users().filter(function (u) { return u.id === s.uid; })[0];
+    if (!user || (user.sv || 0) !== s.v) return null;
+    var data = loadCompany(user.companyId); if (!data) return null;
+    var member = data.team.filter(function (m) { return m.userId === user.id; })[0];
+    if (!member) return null;
+    CP.currency = data.settings.currency || 'USD';
+    var co = data.company, status = co.status;
+    if (!co.isDemo && status === 'trial' && D.today() > co.trialEndsAt) status = 'expired';
+    if (!co.isDemo && status === 'canceled' && co.endsOn && D.today() > co.endsOn) status = 'expired';   /* expired = read-only until they subscribe */
+    return {
+      user: user, data: data, member: member,
+      me: {
+        id: user.id, name: user.name, email: user.email, role: member.role, initials: initials(user.name),
+        companyId: co.id, companyName: co.name, plan: co.plan, status: status, isDemo: !!co.isDemo
       }
-      return makeUser(d).then(function (u) {
-        list.push(u);
-        saveUsers(list);
-        return { ok: true, user: startSession(u, true) };
-      });
-    });
-  }
-  function login(email, password, remember) {
-    var bad = { ok: false, error: 'Incorrect email or password.' };
-    return ready.then(function () {
-      var u = getUsers().filter(function (x) { return x.email === normEmail(email); })[0];
-      if (!u) return bad;
-      return hash(u.salt + password).then(function (h) {
-        if (h !== u.hash) return bad;
-        return { ok: true, user: startSession(u, remember) };
-      });
-    });
-  }
-
-  /* 0-4 score for the strength meter */
-  function strength(pw) {
-    if (!pw) return 0;
-    var s = 0;
-    if (pw.length >= 8) s++;
-    if (/[a-z]/.test(pw) && /[A-Z]/.test(pw)) s++;
-    if (/\d/.test(pw)) s++;
-    if (/[^A-Za-z0-9]/.test(pw) || pw.length >= 12) s++;
-    return Math.max(1, s);
-  }
-
-  window.CashproAuth = { signup: signup, login: login, logout: logout, current: current, requireAuth: requireAuth, strength: strength };
-
-  /* ==========================================================
-     PART 2 - page behaviour (only runs where the forms exist)
-     ========================================================== */
-  var signupForm = document.getElementById('signupForm');
-  var loginForm = document.getElementById('loginForm');
-  if (!signupForm && !loginForm) return;
-
-  var params = new URLSearchParams(window.location.search);
-  if (params.get('logout') === '1') logout(false); /* handy while the dashboard isn't built: login.html?logout=1 */
-
-  /* Only allow redirects to our own app/pages folders */
-  function nextTarget() {
-    var n = params.get('next') || '';
-    return /^(app|pages)\/[\w-]+\.html$/.test(n) ? '../' + n : C.routes.dashboard;
-  }
-
-  if (current()) { window.location.replace(nextTarget()); return; }
-
-  /* ---------- small UI helpers ---------- */
-  function $(id) { return document.getElementById(id); }
-  var EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
-
-  function setError(input, msg) {
-    var err = $('err-' + input.id);
-    if (err) err.textContent = msg || '';
-    if (msg) input.setAttribute('aria-invalid', 'true'); else input.removeAttribute('aria-invalid');
-    return !msg;
-  }
-  function showAlert(msg, kind) {
-    var box = $('formAlert');
-    box.className = 'form-alert ' + (kind === 'ok' ? 'is-ok' : 'is-error');
-    box.textContent = msg;
-    box.hidden = false;
-  }
-  function hideAlert() { var b = $('formAlert'); if (b) b.hidden = true; }
-
-  function setLoading(btn, on, label) {
-    if (on) {
-      btn.dataset.label = btn.innerHTML;
-      btn.disabled = true;
-      btn.innerHTML = '<span class="btn-spin" aria-hidden="true"></span><span>' + label + '</span>';
-    } else {
-      btn.disabled = false;
-      btn.innerHTML = btn.dataset.label || btn.innerHTML;
-    }
-  }
-
-  /* Show / hide password */
-  Array.prototype.forEach.call(document.querySelectorAll('.pw-toggle'), function (t) {
-    t.addEventListener('click', function () {
-      var input = $(t.dataset.target);
-      var show = input.type === 'password';
-      input.type = show ? 'text' : 'password';
-      t.textContent = show ? 'Hide' : 'Show';
-      t.setAttribute('aria-pressed', show ? 'true' : 'false');
-      t.setAttribute('aria-label', (show ? 'Hide' : 'Show') + ' password');
-    });
-  });
-
-  /* Generic validation runner: rules = { fieldId: function(value) -> error string or '' } */
-  function wire(rules, extra) {
-    function check(id) {
-      var el = $(id);
-      var v = el.type === 'checkbox' ? el.checked : el.value;
-      return setError(el, rules[id](v));
-    }
-    Object.keys(rules).forEach(function (id) {
-      var el = $(id);
-      el.addEventListener('blur', function () { if (el.type !== 'checkbox') check(id); });
-      el.addEventListener(el.type === 'checkbox' ? 'change' : 'input', function () {
-        hideAlert();
-        if (el.getAttribute('aria-invalid') === 'true') check(id); /* clear the error as soon as it's fixed */
-        if (extra && extra[id]) extra[id](el);
-      });
-    });
-    return function validateAll() {
-      var firstBad = null;
-      Object.keys(rules).forEach(function (id) { if (!check(id) && !firstBad) firstBad = $(id); });
-      if (firstBad) firstBad.focus();
-      return !firstBad;
     };
   }
+  function initials(name) { var p = String(name || '?').trim().split(/\s+/); return ((p[0][0] || '?') + (p.length > 1 ? p[p.length - 1][0] : '')).toUpperCase(); }
 
-  /* ==================== SIGN UP ==================== */
-  if (signupForm) {
-    var meter = $('pwMeter'), meterLabel = $('pwLabel');
-    var LABELS = ['', 'Weak', 'Fair', 'Good', 'Strong'];
+  /* ---------- redirects ---------- */
+  function safeNext(next) {
+    return /^(app|pages)\/[a-z0-9\-_\/]+\.html(\?[\w=&%.\-]*)?(#[\w\-]*)?$/i.test(next || '') ? next : 'app/dashboard.html';
+  }
+  function goLogin() {
+    var here = w.location.href.indexOf(CP.root) === 0 ? w.location.href.slice(CP.root.length) : '';
+    w.location.replace(CP.url('pages/login.html') + (here ? '?next=' + encodeURIComponent(here) : ''));
+  }
 
-    var validateSignup = wire({
-      fullName: function (v) { return v.trim().length < 2 ? 'Please enter your full name.' : ''; },
-      business: function (v) { return v.trim().length < 2 ? 'Please enter your business name.' : ''; },
-      email: function (v) { return !v.trim() ? 'Please enter your email.' : (EMAIL_RE.test(v.trim()) ? '' : 'Enter a valid email address.'); },
-      password: function (v) {
-        if (!v) return 'Please create a password.';
-        if (v.length < 8) return 'Use at least 8 characters.';
-        if (!/[A-Za-z]/.test(v) || !/\d/.test(v)) return 'Include at least one letter and one number.';
-        return '';
-      },
-      terms: function (checked) { return checked ? '' : 'Please accept the Terms and Privacy Policy to continue.'; }
-    }, {
-      password: function (el) {
-        var lvl = strength(el.value);
-        meter.dataset.level = lvl;
-        meterLabel.textContent = LABELS[lvl];
+  var auth = CP.auth = {
+    /* The signed-in person, or null.  { id, name, email, role, initials, companyId, companyName, plan, status, isDemo } */
+    current: function () { var c = context(); return c ? c.me : null; },
+    /* Pages wait on this before drawing: `var me = await CashPro.auth.ready();`
+       Here it resolves straight away. With Supabase the session loads asynchronously, so this is where it waits. */
+    ready: function () { return Promise.resolve(auth.current()); },
+    _context: context,
+    can: function (perm) { var u = auth.current(); return !!u && CP.perms(u.role, perm); },
+    afterLoginUrl: function () { return CP.url(safeNext(CP.params().get('next'))); },
+    safeNext: safeNext,
+
+    /* signup({ name, email, password, company, plan, terms }) -> user.   Throws ApiError('validation', {fields}). */
+    signup: async function (f) {
+      f = f || {};
+      var name = String(f.name || '').trim(), email = norm(f.email), company = String(f.company || '').trim();
+      var plan = CP.plans.list[f.plan] ? f.plan : 'growth', fields = {};
+      var invite = CP.validate.email(email) ? db.get('invite:' + email) : null;
+      if (name.length < 2) fields.name = 'Enter your full name';
+      if (!CP.validate.email(email)) fields.email = 'Enter a valid email address';
+      fields.password = CP.validate.passwordMessage(f.password); if (!fields.password) delete fields.password;
+      if (!invite && company.length < 2) fields.company = 'Enter your company name';
+      if (!f.terms) fields.terms = 'Please accept the terms to continue';
+      if (Object.keys(fields).length) throw fieldErr(fields);
+      if (users().some(function (u) { return u.email === email; })) throw fieldErr({ email: 'An account with this email already exists. Log in instead.' });
+
+      var user = { id: CP.uid('u'), name: name.slice(0, 60), email: email, pw: await makePw(f.password), createdAt: D.today(), sv: 0, companyId: null };
+      if (invite && loadCompany(invite.companyId)) {
+        var data = loadCompany(invite.companyId), m = data.team.filter(function (x) { return x.id === invite.memberId; })[0];
+        if (m) { m.status = 'active'; m.userId = user.id; m.name = user.name; m.joinedAt = D.today(); }
+        user.companyId = invite.companyId; saveCompany(invite.companyId, data); db.remove('invite:' + email);
+      } else {
+        var co = { id: CP.uid('c'), name: company.slice(0, 80), plan: plan, cycle: 'monthly', status: 'trial',
+                   trialEndsAt: D.addDays(D.today(), CP.TRIAL_DAYS), createdAt: D.today(), isDemo: false, paymentMethod: null };
+        saveCompany(co.id, CP.seed.build({ company: co, owner: { id: user.id, name: user.name, email: email } }));
+        user.companyId = co.id;
       }
-    });
+      var all = users(); all.push(user); saveUsers(all);
+      startSession(user, true);
+      return auth.current();
+    },
 
-    /* Preselect a plan from ?plan=growth (so pricing buttons can deep-link later) */
-    var wanted = params.get('plan');
-    var radio = signupForm.querySelector('input[name="plan"][value="' + wanted + '"]');
-    if (radio) radio.checked = true;
+    /* login({ email, password, remember }) -> user.  Throws ApiError('invalid' | 'locked' | 'validation'). */
+    login: async function (f) {
+      f = f || {}; var email = norm(f.email);
+      if (!CP.validate.email(email) || !f.password) throw fieldErr(!CP.validate.email(email) ? { email: 'Enter a valid email address' } : { password: 'Enter your password' });
+      var key = 'att:' + email, att = db.get(key, { n: 0, until: 0 });
+      if (att.until > Date.now()) {
+        var secs = Math.ceil((att.until - Date.now()) / 1000);
+        throw Err('locked', 'Too many attempts. Try again in ' + secs + ' seconds.', { retryAfter: secs });
+      }
+      var user = users().filter(function (u) { return u.email === email; })[0];
+      var ok = user && user.pw ? await checkPw(f.password, user.pw) : (await checkPw(f.password, 'pbkdf2$0$00$00'), false);   /* same work either way */
+      if (!ok) {
+        att.n++; if (att.n >= MAX_FAILS) { att.until = Date.now() + LOCK_SECONDS * 1000; att.n = 0; }
+        db.set(key, att);
+        throw Err('invalid', 'Incorrect email or password.');
+      }
+      db.remove(key);
+      startSession(user, !!f.remember);
+      return auth.current();
+    },
 
-    signupForm.addEventListener('submit', function (e) {
-      e.preventDefault();
-      hideAlert();
-      if (!validateSignup()) return;
+    /* One-tap demo workspace (no signup). Data persists in this browser until resetDemo(). */
+    startDemo: async function () {
+      var all = users(), u = all.filter(function (x) { return x.id === 'u_demo'; })[0];
+      if (!u || !loadCompany('c_demo')) {
+        u = { id: 'u_demo', name: 'Alex Morgan', email: 'demo@cashpro.app', pw: null, createdAt: D.today(), sv: 0, companyId: 'c_demo' };
+        all = all.filter(function (x) { return x.id !== 'u_demo'; }); all.push(u); saveUsers(all);
+        auth.resetDemo();
+      }
+      startSession(u, false);
+      return auth.current();
+    },
+    resetDemo: function () {
+      var co = { id: 'c_demo', name: 'Northwind Studio', plan: 'premium', cycle: 'monthly', status: 'active', trialEndsAt: null,
+                 createdAt: D.today(), isDemo: true, paymentMethod: { brand: 'Visa', last4: '4242', demo: true } };
+      saveCompany('c_demo', CP.seed.build({ company: co, owner: { id: 'u_demo', name: 'Alex Morgan', email: 'demo@cashpro.app' }, demo: true }));
+    },
 
-      var btn = $('submitBtn');
-      setLoading(btn, true, 'Creating account…');
-      signup({
-        name: $('fullName').value.trim(),
-        business: $('business').value.trim(),
-        email: $('email').value,
-        password: $('password').value,
-        plan: signupForm.querySelector('input[name="plan"]:checked').value,
-        role: 'owner'
-      }).then(function (res) {
-        if (!res.ok) {
-          setLoading(btn, false);
-          if (res.field) { setError($(res.field), res.error); $(res.field).focus(); } else showAlert(res.error);
-          return;
-        }
-        showAlert('Account created. Taking you to your dashboard…', 'ok');
-        setTimeout(function () { window.location.href = nextTarget(); }, 900);
-      }).catch(function () {
-        setLoading(btn, false);
-        showAlert('Something went wrong. Please try again.');
-      });
-    });
+    logout: function (redirect) {
+      db.session.remove('session'); db.remove('session');
+      if (redirect !== false) w.location.href = CP.url(redirect || 'pages/login.html');
+    },
+
+    /* Forgot password. In this demo no email can be sent, so the link comes back for the page to show. */
+    requestPasswordReset: async function (email) {
+      email = norm(email);
+      if (!CP.validate.email(email)) throw fieldErr({ email: 'Enter a valid email address' });
+      var user = users().filter(function (u) { return u.email === email; })[0], out = { sent: true };
+      if (user && user.pw) {
+        var resets = db.get('resets', {}), now = Date.now();
+        Object.keys(resets).forEach(function (t) { if (resets[t].exp < now) delete resets[t]; });
+        var token = randHex(16); resets[token] = { uid: user.id, exp: now + RESET_MINUTES * 60000 };
+        db.set('resets', resets);
+        out.demoLink = CP.url('pages/reset-password.html') + '?token=' + token;
+      }
+      return out;
+    },
+    validateResetToken: function (token) { var r = db.get('resets', {})[token]; return !!r && r.exp > Date.now(); },
+    resetPassword: async function (token, password) {
+      var pm = CP.validate.passwordMessage(password);
+      if (pm) throw fieldErr({ password: pm });
+      var resets = db.get('resets', {}), r = resets[token];
+      if (!r || r.exp < Date.now()) throw Err('invalid', 'This reset link has expired. Request a new one.');
+      var all = users(), u = all.filter(function (x) { return x.id === r.uid; })[0];
+      if (!u) throw Err('invalid', 'This reset link is not valid.');
+      u.pw = await makePw(password); u.sv = (u.sv || 0) + 1;     /* signs the person out everywhere */
+      saveUsers(all); delete resets[token]; db.set('resets', resets); db.remove('att:' + u.email);
+      return { ok: true };
+    },
+
+    /* Profile and password changes for the signed-in person */
+    updateProfile: async function (f) {
+      var c = context(); if (!c) throw Err('unauthorized', 'Please sign in.');
+      if (c.me.isDemo) throw Err('forbidden', 'The demo account cannot be edited. Sign up for your own workspace.');
+      var name = String(f.name || '').trim(), email = norm(f.email), fields = {};
+      if (name.length < 2) fields.name = 'Enter your full name';
+      if (!CP.validate.email(email)) fields.email = 'Enter a valid email address';
+      if (Object.keys(fields).length) throw fieldErr(fields);
+      var all = users();
+      if (all.some(function (u) { return u.email === email && u.id !== c.user.id; })) throw fieldErr({ email: 'That email is already in use' });
+      var u = all.filter(function (x) { return x.id === c.user.id; })[0];
+      u.name = name.slice(0, 60); u.email = email; saveUsers(all);
+      c.member.name = u.name; c.member.email = email; saveCompany(c.data.company.id, c.data);
+      return auth.current();
+    },
+    changePassword: async function (current, next) {
+      var c = context(); if (!c) throw Err('unauthorized', 'Please sign in.');
+      if (c.me.isDemo) throw Err('forbidden', 'The demo account cannot be edited.');
+      if (!(await checkPw(current, c.user.pw))) throw fieldErr({ current: 'Current password is incorrect' });
+      var pm = CP.validate.passwordMessage(next); if (pm) throw fieldErr({ password: pm });
+      var all = users(), u = all.filter(function (x) { return x.id === c.user.id; })[0];
+      u.pw = await makePw(next); u.sv = (u.sv || 0) + 1; saveUsers(all);
+      startSession(u, !!db.get('session'));     /* keep this browser signed in, end the others */
+      return { ok: true };
+    }
+  };
+
+  /* ---------- page guard (runs as soon as this script loads, before the page shows) ---------- */
+  var html = d.documentElement, mode = html.getAttribute('data-guard');
+  if (mode) {
+    var me = auth.current();
+    if (mode === 'app') {
+      if (!me) goLogin();
+      else {
+        var roles = (html.getAttribute('data-roles') || '').split(',').map(function (x) { return x.trim(); }).filter(Boolean);
+        if (roles.length && roles.indexOf(me.role) < 0) w.location.replace(CP.url('app/dashboard.html') + '?denied=1');
+        else html.classList.add('cp-ok');
+      }
+    } else if (mode === 'guest') {
+      if (me) w.location.replace(CP.url('app/dashboard.html')); else html.classList.add('cp-ok');
+    }
   }
-
-  /* ==================== LOG IN ==================== */
-  if (loginForm) {
-    var validateLogin = wire({
-      email: function (v) { return !v.trim() ? 'Please enter your email.' : (EMAIL_RE.test(v.trim()) ? '' : 'Enter a valid email address.'); },
-      password: function (v) { return v ? '' : 'Please enter your password.'; }
-    });
-
-    var demoBtn = $('useDemo');
-    if (demoBtn) demoBtn.addEventListener('click', function () {
-      $('email').value = C.demoUser.email;
-      $('password').value = C.demoUser.password;
-      setError($('email'), ''); setError($('password'), ''); hideAlert();
-      $('submitBtn').focus();
-    });
-
-    loginForm.addEventListener('submit', function (e) {
-      e.preventDefault();
-      hideAlert();
-      if (!validateLogin()) return;
-
-      var btn = $('submitBtn');
-      setLoading(btn, true, 'Logging in…');
-      login($('email').value, $('password').value, $('remember').checked).then(function (res) {
-        if (!res.ok) {
-          setLoading(btn, false);
-          showAlert(res.error);
-          $('password').value = '';
-          $('password').focus();
-          return;
-        }
-        window.location.href = nextTarget();
-      }).catch(function () {
-        setLoading(btn, false);
-        showAlert('Something went wrong. Please try again.');
-      });
-    });
-  }
-})();
+})(window, document);
