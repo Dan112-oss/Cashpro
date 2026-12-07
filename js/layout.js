@@ -8,7 +8,7 @@
 (function (w, d) {
   'use strict';
   var CP = w.CashPro; if (!CP) return;
-  var READY = ['dashboard', 'transactions'];
+  var READY = ['dashboard', 'transactions', 'scheduled', 'cash-flow', 'expenses', 'reports'];
 
   var P = {
     dashboard: '<rect x="3" y="3" width="7" height="9" rx="1.5"/><rect x="14" y="3" width="7" height="5" rx="1.5"/><rect x="14" y="12" width="7" height="9" rx="1.5"/><rect x="3" y="16" width="7" height="5" rx="1.5"/>',
@@ -26,7 +26,7 @@
     alert: '<path d="M12 3l10 18H2z"/><path d="M12 10v5M12 18h0"/>', info: '<circle cx="12" cy="12" r="9"/><path d="M12 11v6M12 7.5h0"/>', check: '<circle cx="12" cy="12" r="9"/><path d="M8 12.5l3 3 5-6"/>',
     menu: '<path d="M4 7h16M4 12h16M4 17h16"/>', x: '<path d="M6 6l12 12M18 6L6 18"/>', logout: '<path d="M9 4H5a1 1 0 0 0-1 1v14a1 1 0 0 0 1 1h4M16 8l4 4-4 4M20 12H9"/>', wallet: '<path d="M3 7a2 2 0 0 1 2-2h13v4"/><path d="M3 7v11a2 2 0 0 0 2 2h14a1 1 0 0 0 1-1v-9H5a2 2 0 0 1-2-2z"/><circle cx="16" cy="14.5" r="1"/>',
     bolt: '<path d="M13 3L5 14h6l-1 7 8-11h-6z"/>', bell: '<path d="M6 17V11a6 6 0 0 1 12 0v6l1.5 2h-15zM10 21h4"/>', search: '<circle cx="11" cy="11" r="6.5"/><path d="M16 16l4 4"/>', caret: '<path d="M7 10l5 5 5-5"/>', send: '<path d="M21 3L10 14M21 3l-7 18-4-7-7-4z"/>', cloud: '<path d="M7 18a4 4 0 0 1-.6-7.96A6 6 0 0 1 18 9.5a4.5 4.5 0 0 1-.5 8.5H7zM12 12v6M9.5 14.5L12 12l2.5 2.5"/>',
-    up: '<path d="M7 17L17 7M9 7h8v8"/>', down: '<path d="M7 7l10 10M17 9v8H9"/>', net: '<path d="M4 12h16M12 4v16"/>'
+    undo: '<path d="M9 7L4 12l5 5M4 12h10a6 6 0 0 1 0 12h-2"/>', up: '<path d="M7 17L17 7M9 7h8v8"/>', down: '<path d="M7 7l10 10M17 9v8H9"/>', net: '<path d="M4 12h16M12 4v16"/>'
   };
   var ui = CP.ui = {
     icon: function (n, size) { return '<svg class="ic" viewBox="0 0 24 24" width="' + (size || 20) + '" height="' + (size || 20) + '" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' + (P[n] || '') + '</svg>'; },
@@ -46,6 +46,21 @@
     handle: function (err) {
       if (err && err.code === 'unauthorized') { CP.auth.logout('pages/login.html?out=1'); return; }
       CP.toast((err && err.message) || 'Something went wrong. Please try again.', { type: 'error', ms: 5000 });
+    },
+    /* Tab strip under a page title. group: 'transactions' | 'analytics'; the active tab comes from <body data-page> */
+    tabs: function (group, active, me) {
+      var T = { transactions: [['transactions', 'All transactions'], ['scheduled', 'Scheduled', 'scheduled']], analytics: [['cash-flow', 'Cash flow'], ['expenses', 'Expenses'], ['reports', 'Reports', 'reports']] }[group] || [];
+      return '<nav class="tabs" aria-label="' + (group === 'analytics' ? 'Analytics' : 'Transactions') + ' sections">' + T.map(function (t) {
+        var lock = t[2] && me && !CP.plans.has(me.plan, t[2]);
+        return '<a href="' + ui.href(t[0]) + '"' + (t[0] === active ? ' aria-current="page"' : '') + '>' + t[1] + (lock ? ' <span class="tab-lock" title="Part of the ' + CP.plans.get(CP.plans.minFor(t[2])).short + ' plan">' + ui.icon('lock', 13) + '</span>' : '') + '</a>';
+      }).join('') + '</nav>';
+    },
+    stat: function (icon, label, value, sub, cls) { return '<div class="stat"><div class="label">' + ui.icon(icon, 18) + CP.esc(label) + '</div><div class="value ' + (cls || '') + '">' + value + '</div><div class="sub">' + (sub || '') + '</div></div>'; },
+    err: function (err) { return err && err.code === 'plan' ? ui.upgrade(err) : '<p class="dc-note">' + CP.esc((err && err.message) || 'Could not load this.') + '</p>'; },
+    delta: function (pct, goodUp) {
+      if (pct === null || pct === undefined) return '<span class="muted">No data for the previous period</span>';
+      var up = pct >= 0, good = goodUp ? up : !up;
+      return '<span class="delta ' + (good ? 'up' : 'down') + '">' + ui.icon(up ? 'up' : 'down', 14) + CP.fmt.pct(Math.abs(pct)).replace('\u2212', '') + '</span>';
     },
     greeting: function () { var h = new Date().getHours(); return h < 12 ? 'Good morning' : h < 18 ? 'Good afternoon' : 'Good evening'; }
   };
@@ -146,6 +161,7 @@
         d.getElementById('sidebar').innerHTML = sidebar(me, active, bill);
         d.getElementById('topbar').innerHTML = topbar(me);
         wire(); banner(me, bill); notifications(me);
+        CP.$$('[data-tabs]').forEach(function (t) { t.innerHTML = ui.tabs(t.getAttribute('data-tabs'), active, me); });
         layout.billing = bill; resolve(me);
       });
     }).catch(fail);

@@ -54,13 +54,26 @@
     CP.$$('input[name=type]', m.body).forEach(function (r) { r.addEventListener('change', function () { m.body.querySelector('#fCategory').innerHTML = catOptions(r.value, ''); }); });
   }
 
-  function schedule(done) {
-    var html = '<form novalidate id="schedForm"><div class="field"><label for="sName">What is the payment for?</label><input class="input" id="sName" name="name" maxlength="120" autocomplete="off" placeholder="e.g. Office rent" required></div>' +
-      '<div class="row"><div class="field"><label for="sAmt">Amount (' + CP.currency + ')</label><input class="input" id="sAmt" name="amount" inputmode="decimal" autocomplete="off" placeholder="0.00" required></div>' +
-      '<div class="field"><label for="sDue">Due date</label><input class="input" id="sDue" name="dueDate" type="date" value="' + D.addDays(D.today(), 7) + '" required></div></div>' +
-      '<div class="row"><div class="field"><label for="sCat">Category</label><select class="select" id="sCat" name="category">' + out('') + '</select></div>' +
-      '<div class="field"><label for="sRec">Repeats</label><select class="select" id="sRec" name="recurring"><option value="none">Does not repeat</option><option value="weekly">Weekly</option><option value="monthly">Monthly</option><option value="yearly">Yearly</option></select></div></div>' + foot('Schedule payment') + '</form>';
-    open('Schedule payment', html, function (v) { return api.scheduled.create({ name: v.name, type: 'out', amount: money(v.amount), category: v.category, dueDate: v.dueDate, recurring: v.recurring }); }, { msg: 'Payment scheduled', done: done });
+  /* schedule(done)  or  schedule(done, existingItem) to edit. The direction (money in or out) of an existing item is kept. */
+  function schedule(done, s) {
+    var editing = !!s, inc = editing && s.amount > 0;
+    var html = '<form novalidate id="schedForm"><div class="field"><label for="sName">' + (inc ? 'Name' : 'What is the payment for?') + '</label><input class="input" id="sName" name="name" maxlength="120" autocomplete="off" placeholder="e.g. Office rent" value="' + CP.esc(editing ? s.name : '') + '" required></div>' +
+      '<div class="row"><div class="field"><label for="sAmt">Amount (' + CP.currency + ')</label><input class="input" id="sAmt" name="amount" inputmode="decimal" autocomplete="off" placeholder="0.00" value="' + (editing ? Math.abs(s.amount) : '') + '" required></div>' +
+      '<div class="field"><label for="sDue">Due date</label><input class="input" id="sDue" name="dueDate" type="date" value="' + (editing ? s.dueDate : D.addDays(D.today(), 7)) + '" required></div></div>' +
+      '<div class="row"><div class="field"><label for="sCat">Category</label><select class="select" id="sCat" name="category">' + (inc ? '<option>Revenue</option>' : out(editing ? s.category : '')) + '</select></div>' +
+      '<div class="field"><label for="sRec">Repeats</label><select class="select" id="sRec" name="recurring">' + [['none', 'Does not repeat'], ['weekly', 'Weekly'], ['monthly', 'Monthly'], ['yearly', 'Yearly']].map(function (r) { return '<option value="' + r[0] + '"' + (editing && s.recurring === r[0] ? ' selected' : '') + '>' + r[1] + '</option>'; }).join('') + '</select></div></div>' + foot(editing ? 'Save changes' : 'Schedule payment') + '</form>';
+    open(editing ? 'Edit scheduled payment' : 'Schedule payment', html, function (v) {
+      var p = { name: v.name, type: inc ? 'in' : 'out', amount: money(v.amount), category: v.category, dueDate: v.dueDate, recurring: v.recurring };
+      return editing ? api.scheduled.update(s.id, p) : api.scheduled.create(p);
+    }, { msg: editing ? 'Scheduled payment updated' : 'Payment scheduled', done: done });
+  }
+
+  function reschedule(s, done) {
+    var html = '<form novalidate id="reForm"><p class="muted" style="margin-bottom:14px;font-size:14px">' + CP.esc(s.name) + ' is due ' + D.format(s.dueDate, 'long') + '.</p>' +
+      '<div class="field"><label for="rDue">New due date</label><input class="input" id="rDue" name="dueDate" type="date" value="' + s.dueDate + '" required></div>' +
+      '<div class="chips" style="margin:-6px 0 14px"><button type="button" data-add="7">+1 week</button><button type="button" data-add="14">+2 weeks</button><button type="button" data-add="30">+1 month</button></div>' + foot('Reschedule') + '</form>';
+    var m = open('Reschedule', html, function (v) { return api.scheduled.reschedule(s.id, v.dueDate); }, { msg: 'Payment rescheduled', done: done });
+    CP.$$('[data-add]', m.body).forEach(function (b) { b.addEventListener('click', function () { var i = m.body.querySelector('#rDue'); i.value = D.addDays(i.value && D.valid(i.value) ? i.value : s.dueDate, +b.getAttribute('data-add')); }); });
   }
 
   function invoice(done) {
@@ -76,5 +89,5 @@
       return api.scheduled.create({ name: v.number + ' \u00b7 ' + v.customer, type: 'in', amount: money(v.amount), category: 'Revenue', dueDate: v.dueDate, recurring: 'none' });
     }, { msg: 'Invoice created', done: done });
   }
-  CP.quick = { transaction: transaction, schedule: schedule, invoice: invoice };
+  CP.quick = { transaction: transaction, schedule: schedule, reschedule: reschedule, invoice: invoice };
 })(window, document);

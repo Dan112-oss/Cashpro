@@ -1,0 +1,44 @@
+<!DOCTYPE html>
+<html lang="en" data-guard="app">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Reports | Cashpro</title>
+<meta name="robots" content="noindex">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../css/base.css">
+<link rel="stylesheet" href="../css/app.css">
+<script src="../js/utils.js"></script><script src="../js/data.js"></script><script src="../js/auth.js"></script><script src="../js/api.js"></script>
+<noscript><style>html[data-guard] body{visibility:visible}</style></noscript>
+</head>
+<body data-page="reports">
+<a class="skip-link" href="#main">Skip to content</a>
+<div class="app">
+  <aside class="sidebar" id="sidebar" aria-label="Sidebar"></aside>
+  <div class="app-main">
+    <header class="topbar" id="topbar"></header>
+    <div class="scrim" id="scrim"></div>
+    <main id="main" class="content" tabindex="-1">
+      <div id="app-banner"></div>
+      <div class="page-head"><div><h1>Analytics</h1><p>Detailed reports for any period.</p></div><div class="head-actions" id="headActions"><button type="button" class="btn btn-sm btn-ghost" id="printBtn">Print</button><button type="button" class="btn btn-sm" id="csvBtn">Export CSV</button></div></div>
+      <div data-tabs="analytics"></div>
+      <div class="range-row" id="rangeBar" style="margin-bottom:16px"><label class="sr-only" for="preset">Report period</label><select class="select select-sm" id="preset"><option value="3">Last 3 months</option><option value="6">Last 6 months</option><option value="year">This year</option><option value="custom">Custom range</option></select>
+        <span id="customRow" class="range-row" hidden><span class="field"><label for="from">From</label><input class="input" id="from" type="date" style="min-height:36px;padding:4px 10px"></span><span class="field"><label for="to">To</label><input class="input" id="to" type="date" style="min-height:36px;padding:4px 10px"></span></span>
+        <span class="muted" id="period" style="font-size:13px"></span></div>
+      <div id="repBody">
+        <section class="stats" id="stats" aria-label="Key figures"></section>
+        <div id="repEmpty" hidden></div>
+        <div id="repSections">
+          <section class="panel mt" aria-labelledby="mH"><div class="panel-head"><h2 id="mH">Month by month</h2></div><div class="chart" id="repChart"></div><div class="legend"><span><i style="background:#3DDC84"></i>Money in</span><span><i style="background:#FE4A00"></i>Money out</span></div><div id="monthTable" class="mt"></div></section>
+          <div class="split-2"><section class="panel" aria-labelledby="gH"><div class="panel-head"><h2 id="gH">Spending by category</h2></div><div id="catTable"></div></section>
+            <section class="panel" aria-labelledby="uH"><div class="panel-head"><h2 id="uH">Top customers</h2></div><ul class="rows" id="custList"></ul><div class="panel-head" style="margin-top:20px"><h2>Largest expenses</h2></div><ul class="rows" id="bigList"></ul></section></div>
+        </div>
+      </div>
+    </main>
+  </div>
+</div>
+<script src="../js/layout.js"></script><script src="../js/charts.js"></script><script src="../js/pages/reports.js"></script>
+</body>
+</html>

@@ -1,0 +1,53 @@
+<!DOCTYPE html>
+<html lang="en" data-guard="app">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Scheduled payments | Cashpro</title>
+<meta name="robots" content="noindex">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../css/base.css">
+<link rel="stylesheet" href="../css/app.css">
+<script src="../js/utils.js"></script><script src="../js/data.js"></script><script src="../js/auth.js"></script><script src="../js/api.js"></script>
+<noscript><style>html[data-guard] body{visibility:visible}</style></noscript>
+</head>
+<body data-page="scheduled">
+<a class="skip-link" href="#main">Skip to content</a>
+<div class="app">
+  <aside class="sidebar" id="sidebar" aria-label="Sidebar"></aside>
+  <div class="app-main">
+    <header class="topbar" id="topbar"></header>
+    <div class="scrim" id="scrim"></div>
+    <main id="main" class="content" tabindex="-1">
+      <div id="app-banner"></div>
+      <div class="page-head">
+        <div><h1>Transactions</h1><p>Payments you expect to make and receive.</p></div>
+        <div class="head-actions" id="headActions"><button type="button" class="btn btn-sm btn-ghost" id="invBtn">Create invoice</button><button type="button" class="btn btn-sm" id="addBtn">+ Schedule payment</button></div>
+      </div>
+      <div data-tabs="transactions"></div>
+      <div id="schedBody">
+        <div class="sum-strip" aria-label="Summary">
+          <div><span>Due in 7 days</span><b id="s7" class="num neg">&ndash;</b></div>
+          <div><span>Due in 30 days</span><b id="s30" class="num neg">&ndash;</b></div>
+          <div><span>Expected in, 30 days</span><b id="sIn" class="num pos">&ndash;</b></div>
+          <div><span>Overdue</span><b id="sOver" class="num">&ndash;</b></div>
+        </div>
+        <div class="filters-lite" role="group" aria-label="Show">
+          <button type="button" data-f="all" aria-pressed="true">All upcoming</button><button type="button" data-f="out" aria-pressed="false">Payments out</button><button type="button" data-f="in" aria-pressed="false">Money in</button><button type="button" data-f="overdue" aria-pressed="false">Overdue</button><button type="button" data-f="paid" aria-pressed="false">Paid</button>
+        </div>
+        <section class="panel" aria-label="Scheduled payments">
+          <div id="tblWrap" class="table-wrap"><table class="table" id="tbl"><caption class="sr-only-cap">Scheduled payments</caption>
+            <thead><tr><th scope="col">Due</th><th scope="col">Name</th><th scope="col">Category</th><th scope="col">Repeats</th><th scope="col" class="r">Amount</th><th scope="col"><span class="sr-only">Actions</span></th></tr></thead>
+            <tbody id="rows"><tr><td colspan="6"><div class="skeleton skel-row" style="width:80%"></div><div class="skeleton skel-row" style="width:60%"></div></td></tr></tbody></table></div>
+          <div id="empty" hidden></div>
+        </section>
+        <p class="sr-only" id="live" aria-live="polite"></p>
+      </div>
+    </main>
+  </div>
+</div>
+<script src="../js/layout.js"></script><script src="../js/quick.js"></script><script src="../js/pages/scheduled.js"></script>
+</body>
+</html>

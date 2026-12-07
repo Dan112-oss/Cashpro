@@ -1,0 +1,37 @@
+<!DOCTYPE html>
+<html lang="en" data-guard="app">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Cash flow | Cashpro</title>
+<meta name="robots" content="noindex">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../css/base.css">
+<link rel="stylesheet" href="../css/app.css">
+<script src="../js/utils.js"></script><script src="../js/data.js"></script><script src="../js/auth.js"></script><script src="../js/api.js"></script>
+<noscript><style>html[data-guard] body{visibility:visible}</style></noscript>
+</head>
+<body data-page="cash-flow">
+<a class="skip-link" href="#main">Skip to content</a>
+<div class="app">
+  <aside class="sidebar" id="sidebar" aria-label="Sidebar"></aside>
+  <div class="app-main">
+    <header class="topbar" id="topbar"></header>
+    <div class="scrim" id="scrim"></div>
+    <main id="main" class="content" tabindex="-1">
+      <div id="app-banner"></div>
+      <div class="page-head"><div><h1>Analytics</h1><p>Where your cash has been, and where it is heading.</p></div></div>
+      <div data-tabs="analytics"></div>
+      <section class="stats" id="stats" aria-label="Key figures"></section>
+      <section class="panel mt" aria-labelledby="hH"><div class="panel-head"><h2 id="hH">Money in and out</h2><label class="sr-only" for="histRange">History range</label><select class="select select-sm" id="histRange"><option value="6">Last 6 months</option><option value="12">Last 12 months</option></select></div>
+        <div class="chart" id="histChart"></div><div class="legend"><span><i style="background:#3DDC84"></i>Money in</span><span><i style="background:#FE4A00"></i>Money out</span></div><div id="histTable" class="mt"></div></section>
+      <section class="panel mt" aria-labelledby="fH"><div class="panel-head"><h2 id="fH">Forecast</h2><label class="sr-only" for="fcRange">Forecast horizon</label><select class="select select-sm" id="fcRange"><option value="3">Next 3 months</option></select></div><div id="fcBody"><div class="skeleton skel-row"></div></div></section>
+      <section class="panel mt" aria-labelledby="pH"><div class="panel-head"><h2 id="pH">Daily balance projection</h2><label class="sr-only" for="projDays">Projection range</label><select class="select select-sm" id="projDays"><option value="30">Next 30 days</option><option value="60">Next 60 days</option><option value="90">Next 90 days</option></select></div><div id="projBody"><div class="skeleton skel-row"></div></div></section>
+    </main>
+  </div>
+</div>
+<script src="../js/layout.js"></script><script src="../js/charts.js"></script><script src="../js/pages/cash-flow.js"></script>
+</body>
+</html>

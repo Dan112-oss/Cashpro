@@ -46,8 +46,9 @@
       tip = null;
     }
     draw();
-    if ('ResizeObserver' in w) new ResizeObserver(function () { if (Math.abs(box.clientWidth - last) > 1) draw(); }).observe(box); else w.addEventListener('resize', CP.debounce(draw, 150));
-    return { redraw: draw };
+    var ro = null;
+    if ('ResizeObserver' in w) { ro = new ResizeObserver(function () { if (Math.abs(box.clientWidth - last) > 1) draw(); }); ro.observe(box); } else w.addEventListener('resize', CP.debounce(draw, 150));
+    return { redraw: draw, destroy: function () { if (ro) ro.disconnect(); } };
   }
 
   function donut(box, items, cfg) {
@@ -142,5 +143,39 @@
     el('path', { d: smooth(pts), fill: 'none', stroke: color, 'stroke-width': 2, 'stroke-linecap': 'round' }, svg);
   }
   CP.charts.trend = trend; CP.charts.spark = spark;
+  /* stacked(el, { labels, series:[{name,color,values}], title, tipTitle(i) }) - one bar per label, series stacked bottom to top */
+  function stacked(box, cfg) {
+    var tip, last = 0;
+    function draw() {
+      var W = box.clientWidth; if (!W) return; last = W;
+      var H = cfg.height || 240, m = { l: 48, r: 6, t: 8, b: 30 }, iw = W - m.l - m.r, ih = H - m.t - m.b, n = cfg.labels.length, max = 1, tot = [];
+      cfg.labels.forEach(function (l, i) { var t = 0; cfg.series.forEach(function (s) { t += s.values[i]; }); tot.push(t); if (t > max) max = t; });
+      var step = nice(max / 4), top = Math.ceil(max / step) * step;
+      box.innerHTML = ''; box.classList.remove('has-hover');
+      var svg = el('svg', { viewBox: '0 0 ' + W + ' ' + H, width: W, height: H, role: 'group', 'aria-label': cfg.title || 'Chart' }, box);
+      for (var v = 0; v <= top + 0.001; v += step) { var y = m.t + ih - ih * v / top; el('line', { x1: m.l, x2: W - m.r, y1: y, y2: y, class: 'grid' }, svg); var t = el('text', { x: m.l - 8, y: y + 4, 'text-anchor': 'end' }, svg); t.textContent = v === 0 ? '0' : M(v, { compact: true }); }
+      var gw = iw / n, bw = Math.max(10, Math.min(46, gw * 0.55));
+      cfg.labels.forEach(function (lab, i) {
+        var cx = m.l + gw * (i + 0.5), acc = 0, g = el('g', {}, svg);
+        cfg.series.forEach(function (s) { var h = ih * s.values[i] / top; if (h <= 0) return; el('rect', { x: cx - bw / 2, y: m.t + ih - acc - h, width: bw, height: Math.max(h - 1, 1), fill: s.color, class: 'bar', 'data-i': i }, g); acc += h; });
+        var tx = el('text', { x: cx, y: H - 8, 'text-anchor': 'middle' }, svg); tx.textContent = lab;
+        var hit = el('rect', { x: m.l + gw * i, y: m.t, width: gw, height: ih + 6, fill: 'transparent', tabindex: 0, role: 'img', 'aria-label': lab + ': total ' + M(tot[i]) + '. ' + cfg.series.filter(function (s) { return s.values[i] > 0; }).map(function (s) { return s.name + ' ' + M(s.values[i]); }).join(', '), style: 'outline:none' }, svg);
+        var show = function () {
+          if (!tip) { tip = d.createElement('div'); tip.className = 'chart-tip'; box.appendChild(tip); }
+          tip.innerHTML = '<b>' + CP.esc(cfg.tipTitle ? cfg.tipTitle(i) : lab) + '</b>' + cfg.series.filter(function (s) { return s.values[i] > 0; }).reverse().map(function (s) { return '<div><span><i style="display:inline-block;width:8px;height:8px;border-radius:2px;margin-right:6px;background:' + s.color + '"></i>' + CP.esc(s.name) + '</span><span>' + M(s.values[i]) + '</span></div>'; }).join('') + '<div class="tip-net"><span>Total</span><span>' + M(tot[i]) + '</span></div>';
+          tip.style.display = 'block'; var tw = tip.offsetWidth; tip.style.left = Math.min(Math.max(cx, tw / 2), W - tw / 2) + 'px'; tip.style.top = Math.max(m.t + ih - ih * tot[i] / top - 8, tip.offsetHeight + 4) + 'px';
+          box.classList.add('has-hover'); CP.$$('.bar', svg).forEach(function (b) { b.classList.toggle('is-hover', +b.getAttribute('data-i') === i); });
+        };
+        var hide = function () { if (tip) tip.style.display = 'none'; box.classList.remove('has-hover'); };
+        hit.addEventListener('pointerenter', show); hit.addEventListener('pointerleave', hide); hit.addEventListener('focus', show); hit.addEventListener('blur', hide);
+      });
+      tip = null;
+    }
+    draw();
+    var ro = null; if ('ResizeObserver' in w) { ro = new ResizeObserver(function () { if (Math.abs(box.clientWidth - last) > 1) draw(); }); ro.observe(box); }
+    return { redraw: draw, destroy: function () { if (ro) ro.disconnect(); } };
+  }
+  CP.charts.stacked = stacked;
+
 
 })(window, document);
