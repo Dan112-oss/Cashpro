@@ -49,11 +49,11 @@
   /* ---------- plans (names and prices match the homepage; yearly = monthly less 20%) ---------- */
   CP.TRIAL_DAYS = 14;
   var PLAN_LIST = {
-    starter: { id: 'starter', name: 'Starter Plan', short: 'Starter', monthly: 26, yearly: 21, forecastMonths: 0,
+    starter: { id: 'starter', name: 'Starter Plan', short: 'Starter', monthly: 26, yearly: 21, forecastMonths: 0, accounts: 2,
                features: ['insights', 'expenses'] },
-    growth:  { id: 'growth', name: 'Growth', short: 'Growth', monthly: 110, yearly: 88, forecastMonths: 6,
+    growth:  { id: 'growth', name: 'Growth', short: 'Growth', monthly: 110, yearly: 88, forecastMonths: 6, accounts: 5,
                features: ['insights', 'expenses', 'scheduled', 'forecast', 'ask-ai', 'reports'] },
-    premium: { id: 'premium', name: 'Cashpro Premium', short: 'Premium', monthly: 220, yearly: 176, forecastMonths: 12,
+    premium: { id: 'premium', name: 'Cashpro Premium', short: 'Premium', monthly: 220, yearly: 176, forecastMonths: 12, accounts: 0,   /* 0 = unlimited */
                features: ['insights', 'expenses', 'scheduled', 'forecast', 'ask-ai', 'reports', 'export', 'team', 'priority'] }
   };
   CP.plans = {

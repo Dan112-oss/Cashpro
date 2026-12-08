@@ -106,7 +106,7 @@
     form.addEventListener('submit', async function (e) {
       e.preventDefault(); var q = input.value.trim(); if (!q || busy) return; busy = true; input.value = '';
       f.insertAdjacentHTML('beforeend', '<div class="bubble me">' + CP.esc(q) + '</div><div class="bubble" id="aiWait"><span class="ai-dots"><i></i><i></i><i></i></span></div>'); f.scrollTop = f.scrollHeight;
-      try { var r = await api.insights.ask(q); await CP.sleep(450); $('#aiWait').outerHTML = '<div class="bubble">' + CP.esc(r.answer) + '</div>'; }
+      try { var r = await api.insights.ask(q); await CP.sleep(450); $('#aiWait').outerHTML = '<div class="bubble">' + CP.esc(r.answer) + '</div>'; api.insights.remember([{ role: 'me', text: q }, { role: 'ai', text: r.answer }]).catch(function () {}); }
       catch (err) { var w = $('#aiWait'); if (w) w.outerHTML = '<div class="bubble">' + CP.esc(err.code === 'validation' ? (err.fields.question || err.message) : err.message) + '</div>'; }
       busy = false; f.scrollTop = f.scrollHeight; input.focus();
     });

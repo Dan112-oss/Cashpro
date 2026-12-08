@@ -1,0 +1,49 @@
+<!DOCTYPE html>
+<html lang="en" data-guard="app">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>AI Insights | Cashpro</title>
+<meta name="robots" content="noindex">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../css/base.css">
+<link rel="stylesheet" href="../css/app.css">
+<script src="../js/utils.js"></script><script src="../js/data.js"></script><script src="../js/auth.js"></script><script src="../js/api.js"></script>
+<noscript><style>html[data-guard] body{visibility:visible}</style></noscript>
+</head>
+<body data-page="insights">
+<a class="skip-link" href="#main">Skip to content</a>
+<div class="app">
+  <aside class="sidebar" id="sidebar" aria-label="Sidebar"></aside>
+  <div class="app-main">
+    <header class="topbar" id="topbar"></header>
+    <div class="scrim" id="scrim"></div>
+    <main id="main" class="content" tabindex="-1">
+      <div id="app-banner"></div>
+      <div class="page-head">
+        <div><h1>AI Insights</h1><p>Alerts and answers worked out from your own numbers.</p></div>
+        <div class="head-actions"><button type="button" class="btn btn-sm btn-ghost" id="clearChat">Clear chat</button></div>
+      </div>
+      <div class="ins-grid">
+        <section class="panel" aria-labelledby="iH">
+          <div class="panel-head"><h2 id="iH">Insights</h2><span class="muted" id="iCount" style="font-size:13px"></span></div>
+          <div class="filters-lite" id="insFilters" role="group" aria-label="Filter insights"><button type="button" data-f="all" aria-pressed="true">All</button><button type="button" data-f="warning" aria-pressed="false">Needs attention</button><button type="button" data-f="success" aria-pressed="false">Good news</button><button type="button" data-f="info" aria-pressed="false">For your info</button></div>
+          <ul class="ins-list" id="insList"><li><div class="skeleton skel-row"></div></li></ul>
+        </section>
+        <section class="panel chat" id="chatPanel" aria-labelledby="cH">
+          <div class="panel-head"><h2 id="cH">Ask AI</h2></div>
+          <div class="chat-feed" id="chatFeed" role="log" aria-live="polite" aria-label="Conversation"></div>
+          <div class="chips sugg" id="sugg" role="group" aria-label="Suggested questions"></div>
+          <form class="ai-form" id="chatForm"><label class="sr-only" for="chatQ">Ask AI about your cash flow</label><input id="chatQ" maxlength="200" placeholder="Ask AI about your cash flow" autocomplete="off"><button type="submit" aria-label="Send question"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 3L10 14M21 3l-7 18-4-7-7-4z"/></svg></button></form>
+          <p class="bar-note">Answers come from your own figures. They are estimates, not financial advice.</p>
+        </section>
+      </div>
+      <p class="sr-only" id="live" aria-live="polite"></p>
+    </main>
+  </div>
+</div>
+<script src="../js/layout.js"></script><script src="../js/pages/insights.js"></script>
+</body>
+</html>

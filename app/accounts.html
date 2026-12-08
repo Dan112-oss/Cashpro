@@ -1,0 +1,39 @@
+<!DOCTYPE html>
+<html lang="en" data-guard="app">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Accounts | Cashpro</title>
+<meta name="robots" content="noindex">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../css/base.css">
+<link rel="stylesheet" href="../css/app.css">
+<script src="../js/utils.js"></script><script src="../js/data.js"></script><script src="../js/auth.js"></script><script src="../js/api.js"></script>
+<noscript><style>html[data-guard] body{visibility:visible}</style></noscript>
+</head>
+<body data-page="accounts">
+<a class="skip-link" href="#main">Skip to content</a>
+<div class="app">
+  <aside class="sidebar" id="sidebar" aria-label="Sidebar"></aside>
+  <div class="app-main">
+    <header class="topbar" id="topbar"></header>
+    <div class="scrim" id="scrim"></div>
+    <main id="main" class="content" tabindex="-1">
+      <div id="app-banner"></div>
+      <div class="page-head">
+        <div><h1>Accounts</h1><p>Every account and wallet that holds your money.</p></div>
+        <div class="head-actions" id="headActions"><button type="button" class="btn btn-sm" id="addAcc">+ Add account</button></div>
+      </div>
+      <section class="stats stats-3" id="stats" aria-label="Summary"></section>
+      <div id="limitNote" class="mt" hidden></div>
+      <div class="acc-grid" id="accGrid"></div>
+      <section class="panel mt" aria-labelledby="bkH"><div class="panel-head"><h2 id="bkH">Bank connections</h2><span class="badge badge-blue">Planned</span></div>
+        <p class="dc-note">Automatic bank connections are on the roadmap. Until then, add transactions as they happen, and see what else is planned on the <a class="link" href="../pages/integrations.html">integrations page</a>.</p></section>
+    </main>
+  </div>
+</div>
+<script src="../js/layout.js"></script><script src="../js/charts.js"></script><script src="../js/pages/accounts.js"></script>
+</body>
+</html>

@@ -7,7 +7,7 @@
   if (!canWrite) $('#addBtn').hidden = true;
 
   var wantNew = CP.params().get('new') === '1';     /* read before load() rewrites the URL */
-  var PAGE = 20, DEF = { q: '', type: '', category: '', status: '', from: '', to: '', sort: 'date', dir: 'desc', page: 1 };
+  var PAGE = 20, DEF = { q: '', type: '', category: '', status: '', account: '', from: '', to: '', sort: 'date', dir: 'desc', page: 1 };
   var KEYS = Object.keys(DEF), state = {}, byId = {}, last = null, token = 0;
 
   /* ----- state <-> URL ----- */
@@ -22,21 +22,23 @@
     var p = new URLSearchParams(); KEYS.forEach(function (k) { if (String(state[k]) !== String(DEF[k])) p.set(k, state[k]); });
     history.replaceState(null, '', location.pathname + (p.toString() ? '?' + p : ''));
   }
-  var filtersOn = function () { return !!(state.q || state.type || state.category || state.status || state.from || state.to); };
+  var filtersOn = function () { return !!(state.q || state.type || state.category || state.status || state.account || state.from || state.to); };
 
   /* ----- controls ----- */
   var catSel = $('#fCat');
   catSel.innerHTML = '<option value="">All categories</option>' + CP.categories.map(function (c) { return '<option>' + c.id + '</option>'; }).join('');
-  function sync() { $('#q').value = state.q; $('#fType').value = state.type; catSel.value = state.category; $('#fStatus').value = state.status; $('#fFrom').value = state.from; $('#fTo').value = state.to; $('#fClear').hidden = !filtersOn(); }
+  var accSel = $('#fAcc');
+  try { var accs = await api.transactions.accounts(); if (accs.length > 1) { accSel.innerHTML = '<option value="">All accounts</option>' + accs.map(function (a) { return '<option value="' + a.id + '">' + CP.esc(a.name) + '</option>'; }).join(''); if (state.account && !accs.some(function (a) { return a.id === state.account; })) state.account = ''; } else { $('#fAccWrap').hidden = true; state.account = ''; } } catch (e) { $('#fAccWrap').hidden = true; }
+  function sync() { accSel.value = state.account; $('#q').value = state.q; $('#fType').value = state.type; catSel.value = state.category; $('#fStatus').value = state.status; $('#fFrom').value = state.from; $('#fTo').value = state.to; $('#fClear').hidden = !filtersOn(); }
   sync();
-  var onChange = function () { state.q = $('#q').value.trim(); state.type = $('#fType').value; state.category = catSel.value; state.status = $('#fStatus').value; state.from = $('#fFrom').value; state.to = $('#fTo').value; state.page = 1; $('#fClear').hidden = !filtersOn(); load(); };
+  var onChange = function () { state.q = $('#q').value.trim(); state.type = $('#fType').value; state.category = catSel.value; state.status = $('#fStatus').value; state.account = accSel.value; state.from = $('#fFrom').value; state.to = $('#fTo').value; state.page = 1; $('#fClear').hidden = !filtersOn(); load(); };
   var debounced = CP.debounce(onChange, 250);
   $('#q').addEventListener('input', debounced);
-  ['fType', 'fCat', 'fStatus', 'fFrom', 'fTo'].forEach(function (id) { $('#' + id).addEventListener('change', onChange); });
+  ['fType', 'fCat', 'fStatus', 'fAcc', 'fFrom', 'fTo'].forEach(function (id) { $('#' + id).addEventListener('change', onChange); });
   $('#filters').addEventListener('submit', function (e) { e.preventDefault(); });
   $('#fClear').addEventListener('click', function () { KEYS.forEach(function (k) { if (['sort', 'dir'].indexOf(k) < 0) state[k] = DEF[k]; }); state.page = 1; sync(); load(); $('#q').focus(); });
   $('#fToggle').addEventListener('click', function () { var f = $('#filters'), on = !f.classList.contains('open'); f.classList.toggle('open', on); this.setAttribute('aria-expanded', String(on)); this.textContent = on ? 'Fewer filters' : 'More filters'; });
-  if (state.category || state.status || state.from || state.to) { $('#filters').classList.add('open'); $('#fToggle').setAttribute('aria-expanded', 'true'); $('#fToggle').textContent = 'Fewer filters'; }
+  if (state.category || state.status || state.account || state.from || state.to) { $('#filters').classList.add('open'); $('#fToggle').setAttribute('aria-expanded', 'true'); $('#fToggle').textContent = 'Fewer filters'; }
 
   /* ----- sorting + paging ----- */
   CP.on($('#tbl'), 'click', '[data-sort]', function (e, b) {
@@ -63,7 +65,7 @@
     var my = ++token; marks(); write();
     var slow = setTimeout(function () { if (my === token && !last) $('#rows').innerHTML = '<tr><td colspan="6">' + ui.skeleton(5) + '</td></tr>'; }, 150);
     var res;
-    try { res = await api.transactions.list({ q: state.q, type: state.type, category: state.category, status: state.status, from: state.from, to: state.to, sort: state.sort, dir: state.dir, page: state.page, pageSize: PAGE }); }
+    try { res = await api.transactions.list({ q: state.q, type: state.type, category: state.category, status: state.status, account: state.account, from: state.from, to: state.to, sort: state.sort, dir: state.dir, page: state.page, pageSize: PAGE }); }
     catch (e) { clearTimeout(slow); return ui.handle(e); }
     clearTimeout(slow); if (my !== token) return;
     last = res; state.page = res.page; byId = {}; res.items.forEach(function (t) { byId[t.id] = t; });

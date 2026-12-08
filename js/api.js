@@ -31,6 +31,9 @@
     return c;
   }
   var can = function (c, f) { return CP.plans.has(c.me.plan, f); };
+  var ACCOUNT_TYPES = ['checking', 'savings', 'credit', 'cash'];
+  /* The account new transactions go to when none is chosen */
+  function defaultAccount(c) { return c.data.accounts.some(function (x) { return x.id === 'acc_main'; }) ? 'acc_main' : (c.data.accounts[0] && c.data.accounts[0].id); }
 
   /* ---------- small calculations ---------- */
   var round2 = function (n) { return Math.round(n * 100) / 100; };
@@ -259,6 +262,59 @@
     })
   };
 
+
+  /* ----- accounts (manage: owner/admin; Starter 2, Growth 5, Premium unlimited) ----- */
+  function cleanAccount(p, base, c, fields) {
+    var name = 'name' in p ? String(p.name || '').trim() : base.name, type = 'type' in p ? p.type : base.type, ob = 'openingBalance' in p ? Number(String(p.openingBalance === '' ? 0 : p.openingBalance).replace(/,/g, '')) : base.openingBalance;
+    if (name.length < 2 || name.length > 60) fields.name = 'Enter a name (2 to 60 characters)';
+    else if (c.data.accounts.some(function (x) { return x.id !== (base && base.id) && x.name.toLowerCase() === name.toLowerCase(); })) fields.name = 'You already have an account with that name';
+    if (ACCOUNT_TYPES.indexOf(type) < 0) fields.type = 'Choose an account type';
+    if (!isFinite(ob) || Math.abs(ob) > 1e9) fields.openingBalance = 'Enter a valid amount';
+    return { name: name, type: type, openingBalance: round2(ob) };
+  }
+  api.accounts = {
+    types: ACCOUNT_TYPES,
+    list: wrap(function () {
+      var c = ctx('read'), bal = balances(c), cnt = {}, last = {}, total = 0, limit = CP.plans.get(c.me.plan).accounts;
+      c.data.transactions.forEach(function (t) { cnt[t.account] = (cnt[t.account] || 0) + 1; if (!last[t.account] || t.date > last[t.account]) last[t.account] = t.date; });
+      c.data.accounts.forEach(function (a) { total += bal[a.id]; });
+      var pos = 0; c.data.accounts.forEach(function (a) { if (bal[a.id] > 0) pos += bal[a.id]; });
+      return { total: round2(total), limit: limit || null, canAdd: !limit || c.data.accounts.length < limit,
+        accounts: c.data.accounts.map(function (a) { return { id: a.id, name: a.name, type: a.type, openingBalance: a.openingBalance, balance: round2(bal[a.id]), txnCount: cnt[a.id] || 0, lastActivity: last[a.id] || null, share: pos && bal[a.id] > 0 ? round2(bal[a.id] / pos * 100) : 0 }; }) };
+    }),
+    create: wrap(function (p) {
+      p = p || {}; var c = ctx('settings'), fields = {}, v = cleanAccount(Object.assign({ type: 'checking' }, p), { name: '', type: 'checking', openingBalance: 0 }, c, fields);
+      if (Object.keys(fields).length) throw fieldsErr(fields);
+      var limit = CP.plans.get(c.me.plan).accounts;
+      if (limit && c.data.accounts.length >= limit) { var next = CP.plans.order[CP.plans.order.indexOf(c.me.plan) + 1] || 'premium'; throw Err('plan', 'Your ' + CP.plans.get(c.me.plan).short + ' plan includes up to ' + limit + ' accounts.', { feature: 'accounts', requiredPlan: next }); }
+      var a = { id: CP.uid('acc'), name: v.name, type: v.type, openingBalance: v.openingBalance }; c.data.accounts.push(a); c.save(); return a;
+    }),
+    update: wrap(function (id, p) {
+      p = p || {}; var c = ctx('settings'), a = c.data.accounts.filter(function (x) { return x.id === id; })[0]; if (!a) throw Err('not_found', 'Account not found.');
+      var fields = {}, v = cleanAccount(p, a, c, fields); if (Object.keys(fields).length) throw fieldsErr(fields);
+      a.name = v.name; a.type = v.type; a.openingBalance = v.openingBalance; c.save(); return a;
+    }),
+    remove: wrap(function (id) {
+      var c = ctx('settings'), a = c.data.accounts.filter(function (x) { return x.id === id; })[0]; if (!a) throw Err('not_found', 'Account not found.');
+      if (c.data.accounts.length === 1) throw Err('conflict', 'You need at least one account.');
+      var n = c.data.transactions.filter(function (t) { return t.account === id; }).length;
+      if (n) throw Err('conflict', a.name + ' has ' + n + ' transaction' + (n === 1 ? '' : 's') + '. Delete or edit them first.', { count: n });
+      c.data.accounts = c.data.accounts.filter(function (x) { return x.id !== id; }); c.save(); return { ok: true };
+    }),
+    /* Month-end balances for one account, or all of them together with id 'all' */
+    history: wrap(function (id, months) {
+      var c = ctx('read'), n = Math.min(Math.max(parseInt(months, 10) || 12, 2), 36), today = D.today(), key = D.monthKey(today), out = [];
+      var accs = id && id !== 'all' ? c.data.accounts.filter(function (x) { return x.id === id; }) : c.data.accounts; if (!accs.length) throw Err('not_found', 'Account not found.');
+      var ids = accs.map(function (x) { return x.id; }), open = accs.reduce(function (s, x) { return s + x.openingBalance; }, 0);
+      for (var i = n - 1; i >= 0; i--) {
+        var k = D.addMonthKey(key, -i), end = i === 0 ? today : D.endOfMonth(k + '-01'), b = open;
+        c.data.transactions.forEach(function (t) { if (ids.indexOf(t.account) >= 0 && t.date <= end) b += t.amount; });
+        out.push({ key: k, label: CP.MONTHS[+k.slice(5) - 1].slice(0, 3), balance: round2(b) });
+      }
+      return out;
+    })
+  };
+
   /* ----- transactions ----- */
   api.transactions = {
     categories: wrap(function () { ctx('read'); return CP.categories.slice(); }),
@@ -271,6 +327,7 @@
         if (o.type === 'out' && t.amount >= 0) return false;
         if (cats && cats.length && cats.indexOf(t.category) < 0) return false;
         if (o.status && t.status !== o.status) return false;
+        if (o.account && t.account !== o.account) return false;
         if (o.from && t.date < o.from) return false;
         if (o.to && t.date > o.to) return false;
         if (o.min != null && o.min !== '' && Math.abs(t.amount) < Number(o.min)) return false;
@@ -291,7 +348,7 @@
     /* create({ description, category, date, amount, type:'in'|'out', status, account, approvalId }) */
     create: wrap(function (t) {
       t = t || {}; var c = ctx('write'), fields = {}, k = cleanCommon(t, null, fields, 'date');
-      var acc = t.account || 'acc_main'; if (!c.data.accounts.some(function (a) { return a.id === acc; })) fields.account = 'Choose an account';
+      var acc = t.account || defaultAccount(c); if (!c.data.accounts.some(function (a) { return a.id === acc; })) fields.account = 'Choose an account';
       var status = t.status === 'pending' ? 'pending' : 'cleared';
       if (Object.keys(fields).length) throw fieldsErr(fields);
       var thr = c.data.settings.approvalThreshold, approval = null;
@@ -363,7 +420,7 @@
       var c = ctx('write', 'scheduled'), s = c.data.scheduled.filter(function (x) { return x.id === id; })[0], today = D.today();
       if (!s) throw Err('not_found', 'Scheduled payment not found.');
       if (s.status === 'paid' && s.recurring === 'none') throw Err('conflict', 'This payment is already marked as paid.');
-      var row = { id: CP.uid('t'), date: today, description: s.name, category: s.category, amount: s.amount, account: 'acc_main', status: 'cleared' };
+      var row = { id: CP.uid('t'), date: today, description: s.name, category: s.category, amount: s.amount, account: defaultAccount(c), status: 'cleared' };
       c.data.transactions.unshift(row); s.lastTxnId = row.id;
       if (s.recurring === 'none') { s.status = 'paid'; s.paidOn = today; s.prevDue = null; }
       else { s.prevDue = s.dueDate; s.dueDate = nthDate(s, 1); }
@@ -425,6 +482,14 @@
       if (q.length > 200) throw fieldsErr({ question: 'Keep the question under 200 characters' });
       return answer(ctx('read', 'ask-ai'), q);
     }),
+    /* Saved conversation with the assistant (last 40 messages per person) */
+    history: wrap(function () { var c = ctx('read', 'ask-ai'); return ((c.data.chats || {})[c.me.id] || []).slice(); }),
+    remember: wrap(function (msgs) {
+      var c = ctx('read', 'ask-ai'); c.data.chats = c.data.chats || {}; var h = c.data.chats[c.me.id] = c.data.chats[c.me.id] || [];
+      (Array.isArray(msgs) ? msgs : []).forEach(function (m) { if (m && (m.role === 'me' || m.role === 'ai') && typeof m.text === 'string' && m.text) h.push({ role: m.role, text: m.text.slice(0, 1500), at: new Date().toISOString() }); });
+      c.data.chats[c.me.id] = h.slice(-40); c.save(); return { ok: true };
+    }),
+    clearHistory: wrap(function () { var c = ctx('read', 'ask-ai'); if (c.data.chats) delete c.data.chats[c.me.id]; c.save(); return { ok: true }; }),
     suggestions: wrap(function () { ctx('read', 'ask-ai'); return ['Will I run out of cash soon?', 'Why is marketing spend rising?', 'How is revenue doing?', 'What payments are coming up?', 'Where can I save money?']; })
   };
 
