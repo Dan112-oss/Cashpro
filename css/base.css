@@ -167,8 +167,11 @@ h3 { font-size: 18px; }
 }
 
 
-button, a {
+* {
+  -webkit-user-select: none; /* Safari / iOS */
   user-select: none;
-  cursor: none;
 }
 
+button, a {
+  cursor: none;
+}

@@ -418,8 +418,11 @@ a.side-item[aria-current="page"] { background: rgba(255, 255, 255, 0.09); box-sh
 @media (max-width: 520px) { .role-grid { grid-template-columns: 1fr; } }
 @media print { .print-invoice .app, .print-invoice .toasts { display: none !important; } .print-invoice .modal-backdrop { position: static; display: block; padding: 0; background: #fff; backdrop-filter: none; } .print-invoice .modal { max-width: none; border: 0; background: #fff; color: #000; box-shadow: none; } .print-invoice .modal-head h2, .print-invoice .modal-body, .print-invoice .invoice * { color: #000 !important; } .print-invoice .modal-x, .print-invoice .modal-foot { display: none; } }
 
-button, a {
+* {
+  -webkit-user-select: none; /* Safari / iOS */
   user-select: none;
-  cursor: none;
 }
 
+button, a {
+  cursor: none;
+}
