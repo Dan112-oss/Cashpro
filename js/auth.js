@@ -229,6 +229,17 @@
       c.member.name = u.name; c.member.email = email; saveCompany(c.data.company.id, c.data);
       return auth.current();
     },
+    /* Owner only. Removes the company, everyone's access to it, and pending invites. Needs the owner's password. */
+    deleteWorkspace: async function (password) {
+      var c = context(); if (!c) throw Err('unauthorized', 'Please sign in.');
+      if (c.me.isDemo) throw Err('forbidden', 'The demo workspace cannot be deleted.');
+      if (c.me.role !== 'owner') throw Err('forbidden', 'Only the owner can delete the workspace.');
+      if (!(await checkPw(password, c.user.pw))) throw fieldErr({ password: 'Password is incorrect' });
+      var cid = c.me.companyId;
+      db.keys('invite:').forEach(function (k) { var v = db.get(k); if (v && v.companyId === cid) db.remove(k); });
+      saveUsers(users().filter(function (u) { return u.companyId !== cid; })); db.remove('company:' + cid);
+      db.session.remove('session'); db.remove('session'); return { ok: true };
+    },
     changePassword: async function (current, next) {
       var c = context(); if (!c) throw Err('unauthorized', 'Please sign in.');
       if (c.me.isDemo) throw Err('forbidden', 'The demo account cannot be edited.');

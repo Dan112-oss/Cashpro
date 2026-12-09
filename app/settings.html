@@ -1,0 +1,80 @@
+<!DOCTYPE html>
+<html lang="en" data-guard="app">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Settings | Cashpro</title>
+<meta name="robots" content="noindex">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../css/base.css">
+<link rel="stylesheet" href="../css/app.css">
+<script src="../js/utils.js"></script><script src="../js/data.js"></script><script src="../js/auth.js"></script><script src="../js/api.js"></script>
+<noscript><style>html[data-guard] body{visibility:visible}</style></noscript>
+</head>
+<body data-page="settings">
+<a class="skip-link" href="#main">Skip to content</a>
+<div class="app">
+  <aside class="sidebar" id="sidebar" aria-label="Sidebar"></aside>
+  <div class="app-main">
+    <header class="topbar" id="topbar"></header>
+    <div class="scrim" id="scrim"></div>
+    <main id="main" class="content" tabindex="-1">
+      <div id="app-banner"></div>
+      <div class="page-head"><div><h1>Settings</h1><p>Your profile, your company and how Cashpro works for you.</p></div></div>
+      <div data-tabs="settings"></div>
+      <div class="set-wrap">
+        <section class="panel" id="profilePanel" aria-labelledby="pH">
+          <div class="panel-head"><h2 id="pH">Your profile</h2></div>
+          <div class="alert alert-info" id="demoNote" hidden>This is a demo workspace, so the profile cannot be changed. Create your own account to edit it.</div>
+          <form id="profileForm" novalidate>
+            <div class="row"><div class="field"><label for="pName">Full name</label><input class="input" id="pName" name="name" autocomplete="name" required></div>
+            <div class="field"><label for="pEmail">Email</label><input class="input" id="pEmail" name="email" type="email" autocomplete="email" required></div></div>
+            <button class="btn btn-sm" type="submit">Save profile</button>
+          </form>
+          <hr class="divider">
+          <h3 style="font-size:15px;margin-bottom:14px">Change password</h3>
+          <form id="pwForm" novalidate>
+            <div class="field"><label for="pwCur">Current password</label><input class="input" id="pwCur" name="current" type="password" autocomplete="current-password" required></div>
+            <div class="row"><div class="field"><label for="pwNew">New password</label><input class="input" id="pwNew" name="password" type="password" autocomplete="new-password" required><div class="meter" id="pwMeter" data-level="0" aria-hidden="true"><i></i><i></i><i></i><i></i></div><p class="hint">At least 8 characters, with a letter and a number.</p></div>
+            <div class="field"><label for="pwConf">Confirm new password</label><input class="input" id="pwConf" name="confirm" type="password" autocomplete="new-password" required></div></div>
+            <button class="btn btn-sm" type="submit">Change password</button>
+          </form>
+        </section>
+        <section class="panel mt" id="companyPanel" aria-labelledby="cH">
+          <div class="panel-head"><h2 id="cH">Company</h2></div>
+          <div class="alert alert-info" id="adminNote" hidden>Only owners and admins can change company settings.</div>
+          <form id="companyForm" novalidate>
+            <div class="field"><label for="cName">Company name</label><input class="input" id="cName" name="companyName" maxlength="80" required></div>
+            <div class="row"><div class="field"><label for="cCur">Currency</label><select class="select" id="cCur" name="currency"></select></div>
+            <div class="field"><label for="cTz">Time zone</label><select class="select" id="cTz" name="timezone"></select></div></div>
+            <div class="row"><div class="field"><label for="cLow">Low-balance alert</label><input class="input" id="cLow" name="lowBalanceAlert" inputmode="decimal" required><p class="hint">Warn me when my balance is projected to fall below this.</p></div>
+            <div class="field"><label for="cThr">Approval limit</label><input class="input" id="cThr" name="approvalThreshold" inputmode="decimal" required><p class="hint">Payments above this need a second person to approve.</p></div></div>
+            <button class="btn btn-sm" type="submit">Save company settings</button>
+          </form>
+        </section>
+        <section class="panel mt" id="notifPanel" aria-labelledby="nH">
+          <div class="panel-head"><h2 id="nH">Notifications</h2></div>
+          <div class="alert alert-info" id="notifNote" hidden>Only owners and admins can change notification settings.</div>
+          <form id="notifForm" novalidate>
+            <div class="field is-check"><label class="check" for="nW"><input type="checkbox" id="nW" name="weeklySummary"><span>Weekly summary of money in and out</span></label></div>
+            <div class="field is-check"><label class="check" for="nL"><input type="checkbox" id="nL" name="lowBalance"><span>Low-balance warnings</span></label></div>
+            <div class="field is-check"><label class="check" for="nP"><input type="checkbox" id="nP" name="paymentsDue"><span>Payments due soon</span></label></div>
+            <div class="field is-check"><label class="check" for="nN"><input type="checkbox" id="nN" name="productNews"><span>Product news and tips</span></label></div>
+            <p class="dc-note" style="margin-bottom:14px">Your choices are saved now. Emails are sent once Cashpro is live.</p>
+            <button class="btn btn-sm" type="submit">Save preferences</button>
+          </form>
+        </section>
+        <section class="panel mt danger-zone" id="dangerPanel" aria-labelledby="dH" hidden>
+          <div class="panel-head"><h2 id="dH">Workspace</h2></div>
+          <div class="dz-row"><div><b>Clear sample data</b><p class="dc-note">Remove all sample transactions and payments to start with your own numbers.</p></div><button type="button" class="btn btn-sm btn-ghost" id="clearData">Clear sample data</button></div>
+          <div class="dz-row"><div><b>Delete workspace</b><p class="dc-note">Permanently delete this workspace, its data and everyone’s access.</p><p class="dc-note" id="deleteNote" hidden>Only the owner can delete the workspace.</p></div><button type="button" class="btn btn-sm btn-danger" id="deleteWs">Delete workspace</button></div>
+        </section>
+      </div>
+    </main>
+  </div>
+</div>
+<script src="../js/layout.js"></script><script src="../js/pages/settings.js"></script>
+</body>
+</html>

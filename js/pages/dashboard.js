@@ -3,6 +3,7 @@
   'use strict';
   var CP = window.CashPro, ui = CP.ui, D = CP.date, M = CP.fmt.money, api = CP.api, F = CP.form, $ = CP.$;
   var me; try { me = await CP.layout.ready; } catch (e) { return; }
+  if (CP.params().get('denied')) CP.toast('Your role does not have access to that page.', { type: 'error', ms: 5000 });
   var canWrite = CP.perms(me.role, 'write') && me.status !== 'expired', hasSched = CP.plans.has(me.plan, 'scheduled'), hasAI = CP.plans.has(me.plan, 'ask-ai');
   var state = { period: 'month', status: '', range: '12m' };
   var plan = function (err) { return err && err.code === 'plan' ? ui.upgrade(err) : '<p class="dc-note">' + CP.esc((err && err.message) || 'Could not load this.') + '</p>'; };

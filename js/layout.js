@@ -8,7 +8,7 @@
 (function (w, d) {
   'use strict';
   var CP = w.CashPro; if (!CP) return;
-  var READY = ['dashboard', 'transactions', 'scheduled', 'cash-flow', 'expenses', 'reports', 'insights', 'accounts'];
+  var READY = ['dashboard', 'transactions', 'scheduled', 'cash-flow', 'expenses', 'reports', 'insights', 'accounts', 'settings', 'team', 'billing'];
 
   var P = {
     dashboard: '<rect x="3" y="3" width="7" height="9" rx="1.5"/><rect x="14" y="3" width="7" height="5" rx="1.5"/><rect x="14" y="12" width="7" height="9" rx="1.5"/><rect x="3" y="16" width="7" height="5" rx="1.5"/>',
@@ -40,7 +40,8 @@
     upgradeUrl: function () { return READY.indexOf('billing') >= 0 ? ui.href('billing') : CP.url('index.html#pricing'); },
     upgrade: function (err) {
       var plan = err && err.requiredPlan ? CP.plans.get(err.requiredPlan).short : 'a higher';
-      return '<div class="upgrade">' + ui.icon('lock', 22) + '<p><strong>Part of the ' + CP.esc(plan) + ' plan</strong>' + CP.esc((err && err.message) || 'Upgrade to unlock this.') + '</p><a class="btn btn-sm" href="' + ui.upgradeUrl() + '">See plans</a></div>';
+      var who = CP.auth.current(), can = !who || CP.perms(who.role, 'billing');
+      return '<div class="upgrade">' + ui.icon('lock', 22) + '<p><strong>Part of the ' + CP.esc(plan) + ' plan</strong>' + CP.esc((err && err.message) || 'Upgrade to unlock this.') + (can ? '' : ' Ask a workspace owner or admin to upgrade.') + '</p>' + (can ? '<a class="btn btn-sm" href="' + ui.upgradeUrl() + '">See plans</a>' : '') + '</div>';
     },
     /* One place to turn an API error into something the person sees */
     handle: function (err) {
@@ -49,8 +50,9 @@
     },
     /* Tab strip under a page title. group: 'transactions' | 'analytics'; the active tab comes from <body data-page> */
     tabs: function (group, active, me) {
-      var T = { transactions: [['transactions', 'All transactions'], ['scheduled', 'Scheduled', 'scheduled']], analytics: [['cash-flow', 'Cash flow'], ['expenses', 'Expenses'], ['reports', 'Reports', 'reports']] }[group] || [];
-      return '<nav class="tabs" aria-label="' + (group === 'analytics' ? 'Analytics' : 'Transactions') + ' sections">' + T.map(function (t) {
+      var T = { transactions: [['transactions', 'All transactions'], ['scheduled', 'Scheduled', 'scheduled']], analytics: [['cash-flow', 'Cash flow'], ['expenses', 'Expenses'], ['reports', 'Reports', 'reports']], settings: [['settings', 'Profile & company'], ['team', 'Team', 'team'], ['billing', 'Billing', null, 'billing']] }[group] || [];
+      T = T.filter(function (t) { return !t[3] || (me && CP.perms(me.role, t[3])); });
+      return '<nav class="tabs" aria-label="' + ({ analytics: 'Analytics', settings: 'Settings' }[group] || 'Transactions') + ' sections">' + T.map(function (t) {
         var lock = t[2] && me && !CP.plans.has(me.plan, t[2]);
         return '<a href="' + ui.href(t[0]) + '"' + (t[0] === active ? ' aria-current="page"' : '') + '>' + t[1] + (lock ? ' <span class="tab-lock" title="Part of the ' + CP.plans.get(CP.plans.minFor(t[2])).short + ' plan">' + ui.icon('lock', 13) + '</span>' : '') + '</a>';
       }).join('') + '</nav>';
@@ -69,7 +71,7 @@
   /* [id, label, icon, page file, other pages that highlight it, permission] */
   var MAIN = [['dashboard', 'Overview', 'dashboard', 'dashboard', []], ['accounts', 'Accounts', 'wallet', 'accounts', []], ['transactions', 'Transactions', 'transactions', 'transactions', ['scheduled']],
     ['analytics', 'Analytics', 'cashflow', 'cash-flow', ['cash-flow', 'expenses', 'reports']], ['insights', 'AI Insights', 'insights', 'insights', []]];
-  var FOOT = [['settings', 'Settings', 'settings', 'settings', ['team', 'billing'], 'settings']];
+  var FOOT = [['settings', 'Settings', 'settings', 'settings', ['team', 'billing']]];
   function sideItem(it, me, active) {
     if (it[5] && !CP.perms(me.role, it[5])) return '';
     var icon = ui.icon(it[2]), on = it[0] === active || it[4].indexOf(active) >= 0;
@@ -77,12 +79,13 @@
     return '<a class="side-item" href="' + ui.href(it[3]) + '"' + (on ? ' aria-current="page"' : '') + '>' + icon + it[1] + '</a>';
   }
   function upgradeCard(me, bill) {
-    var title = 'Upgrade To Pro', sub = 'Unlock all Features on Cashpro', btn = '<a class="btn btn-sm" href="' + ui.upgradeUrl() + '">Upgrade to Pro</a>', note = '';
+    var title = 'Upgrade To Pro', sub = 'Unlock all Features on Cashpro', btn = '<a class="btn btn-sm" href="' + ui.upgradeUrl() + '">Upgrade to Pro</a>', note = '', canBill = CP.perms(me.role, 'billing');
     if (me.isDemo) { sub = 'This is a demo workspace with sample data'; btn = '<a class="btn btn-sm" href="' + CP.url('pages/signup.html') + '">Create your account</a>'; }
     else if (me.status === 'expired') { title = 'Plan ended'; sub = 'Your data is read-only until you choose a plan'; btn = '<a class="btn btn-sm" href="' + ui.upgradeUrl() + '">Choose a plan</a>'; }
     else if (me.status === 'canceled') { title = 'Plan cancelled'; sub = 'Active until ' + (bill && bill.endsOn ? CP.date.format(bill.endsOn, 'short') : 'the end of the period'); btn = ''; }
     else if (me.plan === 'premium' && me.status === 'active') { title = CP.plans.get('premium').name; sub = 'You have every feature. Thank you!'; btn = ''; }
     else if (me.status === 'trial' && bill) note = '<small>' + bill.daysLeft + ' day' + (bill.daysLeft === 1 ? '' : 's') + ' left in your free trial</small>';
+    if (!canBill && !me.isDemo) { btn = ''; if (title === 'Upgrade To Pro') sub = 'Ask a workspace owner or admin to upgrade.'; }
     return '<div class="upgrade-card"><span class="bolt" aria-hidden="true">' + ui.icon('bolt', 18) + '</span><strong>' + CP.esc(title) + '</strong><p>' + CP.esc(sub) + '</p>' + note + btn + '</div>';
   }
   function sidebar(me, active, bill) {
@@ -95,7 +98,7 @@
 
   /* ---------- top bar: notifications + user ---------- */
   function topbar(me) {
-    var settings = READY.indexOf('settings') >= 0 && CP.perms(me.role, 'settings') ? '<a href="' + ui.href('settings') + '" role="menuitem">' + ui.icon('settings', 18) + 'Settings</a>' : '';
+    var settings = READY.indexOf('settings') >= 0 ? '<a href="' + ui.href('settings') + '" role="menuitem">' + ui.icon('settings', 18) + 'Settings</a>' : '';
     return '<button type="button" class="side-toggle" id="sideToggle" aria-label="Open menu" aria-expanded="false" aria-controls="sidebar">' + ui.icon('menu', 24) + '</button>' +
       '<div class="top-right"><div class="user-wrap"><button type="button" class="bell" id="bellBtn" aria-label="Notifications" aria-haspopup="true" aria-expanded="false" aria-controls="bellMenu">' + ui.icon('bell', 20) + '<span class="bell-dot" id="bellDot" hidden></span></button>' +
       '<div class="menu" id="bellMenu" hidden><div class="menu-head"><strong>Notifications</strong></div><ul class="notifs" id="notifs"><li class="muted" style="padding:8px 12px">Checking\u2026</li></ul></div></div>' +
@@ -120,8 +123,8 @@
   function banner(me, bill) {
     var b = '', href = ui.upgradeUrl();
     if (me.isDemo) b = '<div class="banner" style="border-color:rgba(90,162,255,.4);background:rgba(90,162,255,.08);color:#b9d6ff"><span>You are exploring a demo workspace. The data is sample data and stays in this browser.</span><span style="margin-left:auto;display:flex;gap:8px;flex-wrap:wrap"><button type="button" class="btn btn-sm btn-ghost" id="resetDemo">Reset demo</button><a class="btn btn-sm" href="' + CP.url('pages/signup.html') + '">Create your account</a></span></div>';
-    else if (me.status === 'expired') b = '<div class="banner is-danger"><span>' + (bill && bill.endsOn && bill.status !== 'trial' ? 'Your plan has ended.' : 'Your free trial has ended.') + ' You can still view your data, but changes are paused.</span><a class="btn btn-sm" href="' + href + '">Choose a plan</a></div>';
-    else if (me.status === 'trial' && bill && bill.daysLeft <= 3) b = '<div class="banner"><span>Your free trial ends ' + (bill.daysLeft === 0 ? 'today' : 'in ' + bill.daysLeft + ' day' + (bill.daysLeft === 1 ? '' : 's')) + '.</span><a class="btn btn-sm" href="' + href + '">Choose a plan</a></div>';
+    else if (me.status === 'expired') b = '<div class="banner is-danger"><span>' + (bill && bill.endsOn && bill.status !== 'trial' ? 'Your plan has ended.' : 'Your free trial has ended.') + ' You can still view your data, but changes are paused.</span>' + (CP.perms(me.role, 'billing') ? '<a class="btn btn-sm" href="' + href + '">Choose a plan</a>' : '') + '</div>';
+    else if (me.status === 'trial' && bill && bill.daysLeft <= 3) b = '<div class="banner"><span>Your free trial ends ' + (bill.daysLeft === 0 ? 'today' : 'in ' + bill.daysLeft + ' day' + (bill.daysLeft === 1 ? '' : 's')) + '.</span>' + (CP.perms(me.role, 'billing') ? '<a class="btn btn-sm" href="' + href + '">Choose a plan</a>' : '') + '</div>';
     else if (me.status === 'canceled' && bill && bill.endsOn) b = '<div class="banner"><span>Your plan is cancelled and stays active until ' + CP.date.format(bill.endsOn, 'long') + '.</span></div>';
     var el = d.getElementById('app-banner'); if (el) el.innerHTML = b;
     var rd = d.getElementById('resetDemo');

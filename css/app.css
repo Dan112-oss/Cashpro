@@ -112,7 +112,7 @@ a.side-item[aria-current="page"] { background: rgba(254, 74, 0, 0.14); color: va
 .rows a.grow:hover b { text-decoration: underline; }
 
 /* ---------- Tables ---------- */
-.table-wrap { overflow-x: auto; }
+.table-wrap { position: relative; overflow-x: auto; }   /* position: keeps hidden labels inside the scroll area */
 .table { width: 100%; border-collapse: collapse; font-size: 14px; }
 .table th { padding: 10px 12px; text-align: left; font-size: 12px; font-weight: 500; letter-spacing: .04em; text-transform: uppercase; color: var(--muted); border-bottom: 1px solid var(--line); white-space: nowrap; }
 .table td { padding: 13px 12px; border-bottom: 1px solid rgba(255, 255, 255, 0.06); vertical-align: middle; }
@@ -382,3 +382,38 @@ a.side-item[aria-current="page"] { background: rgba(255, 255, 255, 0.09); box-sh
 .acc-foot { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-top: auto; padding-top: 14px; }
 @media (max-width: 960px) { .ins-grid { grid-template-columns: minmax(0, 1fr); } .chat { position: static; } .chat-feed { height: 320px; } }
 @media (max-width: 720px) { .stats-3 { grid-template-columns: minmax(0, 1fr); } .msg { max-width: 94%; } }
+
+/* ---------- Phase 6: settings, team, billing ---------- */
+.set-wrap { max-width: 800px; }
+.sub-h { font-size: 13px; font-weight: 500; letter-spacing: .04em; text-transform: uppercase; color: var(--muted); margin-bottom: 10px; }
+.danger-zone { border-color: rgba(255, 90, 90, 0.3); }
+.dz-row { display: flex; align-items: center; justify-content: space-between; gap: 16px; flex-wrap: wrap; padding: 14px 0; border-top: 1px solid var(--line); }
+.dz-row:first-of-type { border-top: 0; padding-top: 0; }
+.dz-row b { font-size: 15px; }
+.avatar-sm { width: 34px; height: 34px; flex-shrink: 0; display: inline-flex; align-items: center; justify-content: center; margin-right: 12px; border-radius: 50%; background: rgba(255, 255, 255, 0.1); font-size: 12px; font-weight: 600; vertical-align: middle; }
+.table .t-desc .who { display: inline-flex; flex-direction: column; vertical-align: middle; line-height: 1.3; }
+.table .t-desc.has-av { overflow: visible; max-width: none; }
+.ap-row { display: flex; align-items: center; justify-content: space-between; gap: 14px; flex-wrap: wrap; }
+.ap-btns { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+.role-grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 14px; }
+.role-grid div { padding: 14px; background: var(--surface-2); border-radius: 12px; }
+.role-grid p { margin-top: 4px; font-size: 13px; color: rgba(255, 255, 255, 0.65); }
+.cur-head { display: flex; align-items: flex-start; justify-content: space-between; gap: 16px; flex-wrap: wrap; }
+.cur-head h2 { font-size: 22px; margin-bottom: 6px; }
+.cur-price b { font-size: 30px; font-variant-numeric: tabular-nums; }
+.cur-price span { color: var(--muted); }
+.cur-price small { display: block; text-align: right; font-size: 12px; color: var(--muted); }
+.cur-line { margin-top: 12px; font-size: 14px; }
+.cur-actions { margin-top: 16px; display: flex; gap: 10px; flex-wrap: wrap; }
+.plan-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px; margin-top: 4px; }
+.plan-pick { display: flex; flex-direction: column; gap: 6px; padding: 20px; background: var(--surface); border: 1px solid rgba(255, 255, 255, 0.07); border-radius: 14px; }
+.plan-pick.is-current { border-color: rgba(254, 74, 0, 0.55); }
+.plan-pick h3 { font-size: 17px; }
+.plan-price b { font-size: 28px; font-variant-numeric: tabular-nums; }
+.plan-pick .ticks { margin: 10px 0 16px; font-size: 14px; }
+.plan-pick .btn { margin-top: auto; width: 100%; }
+.invoice .inv-top { display: flex; justify-content: space-between; gap: 16px; }
+.invoice .r { text-align: right; }
+@media (max-width: 960px) { .role-grid { grid-template-columns: 1fr 1fr; } .plan-grid { grid-template-columns: minmax(0, 1fr); } }
+@media (max-width: 520px) { .role-grid { grid-template-columns: 1fr; } }
+@media print { .print-invoice .app, .print-invoice .toasts { display: none !important; } .print-invoice .modal-backdrop { position: static; display: block; padding: 0; background: #fff; backdrop-filter: none; } .print-invoice .modal { max-width: none; border: 0; background: #fff; color: #000; box-shadow: none; } .print-invoice .modal-head h2, .print-invoice .modal-body, .print-invoice .invoice * { color: #000 !important; } .print-invoice .modal-x, .print-invoice .modal-foot { display: none; } }

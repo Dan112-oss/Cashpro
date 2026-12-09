@@ -31,20 +31,22 @@
   }
   var money = function (v) { return String(v).replace(/[,\s]/g, ''); };
 
-  async function transaction(t, done) {
-    var editing = !!t, type = editing ? (t.amount < 0 ? 'out' : 'in') : 'out', accounts = [];
+  /* transaction(existing|null, onSaved, { prefill:{description,amount,category,type}, approvalId }) */
+  async function transaction(t, done, opts) {
+    opts = opts || {}; var pre = opts.prefill || {};
+    var editing = !!t, type = editing ? (t.amount < 0 ? 'out' : 'in') : (pre.type || 'out'), accounts = [];
     if (!editing) { try { accounts = await api.transactions.accounts(); } catch (e) { return ui.handle(e); } }
     var html = '<form novalidate id="txnForm">' +
       '<div class="field"><span class="label" id="typeL">Type</span><div class="seg" role="radiogroup" aria-labelledby="typeL"><label><input type="radio" name="type" value="out"' + (type === 'out' ? ' checked' : '') + '><span>Money out</span></label><label><input type="radio" name="type" value="in"' + (type === 'in' ? ' checked' : '') + '><span>Money in</span></label></div></div>' +
-      '<div class="field"><label for="fDesc">Description</label><input class="input" id="fDesc" name="description" maxlength="120" autocomplete="off" value="' + CP.esc(editing ? t.description : '') + '" required></div>' +
-      '<div class="row"><div class="field"><label for="fAmt">Amount (' + CP.currency + ')</label><input class="input" id="fAmt" name="amount" inputmode="decimal" autocomplete="off" placeholder="0.00" value="' + (editing ? Math.abs(t.amount) : '') + '" required></div>' +
+      '<div class="field"><label for="fDesc">Description</label><input class="input" id="fDesc" name="description" maxlength="120" autocomplete="off" value="' + CP.esc(editing ? t.description : (pre.description || '')) + '" required></div>' +
+      '<div class="row"><div class="field"><label for="fAmt">Amount (' + CP.currency + ')</label><input class="input" id="fAmt" name="amount" inputmode="decimal" autocomplete="off" placeholder="0.00" value="' + (editing ? Math.abs(t.amount) : (pre.amount || '')) + '" required></div>' +
       '<div class="field"><label for="fDate">Date</label><input class="input" id="fDate" name="date" type="date" value="' + (editing ? t.date : D.today()) + '" required></div></div>' +
-      '<div class="row"><div class="field"><label for="fCategory">Category</label><select class="select" id="fCategory" name="category">' + catOptions(type, editing ? t.category : '') + '</select></div>' +
+      '<div class="row"><div class="field"><label for="fCategory">Category</label><select class="select" id="fCategory" name="category">' + catOptions(type, editing ? t.category : (pre.category || '')) + '</select></div>' +
       '<div class="field"><label for="fSt">Status</label><select class="select" id="fSt" name="status"><option value="cleared"' + (!editing || t.status === 'cleared' ? ' selected' : '') + '>Cleared</option><option value="pending"' + (editing && t.status === 'pending' ? ' selected' : '') + '>Pending</option></select></div></div>' +
       (!editing && accounts.length > 1 ? '<div class="field"><label for="fAcc">Account</label><select class="select" id="fAcc" name="account">' + accounts.map(function (a) { return '<option value="' + a.id + '">' + CP.esc(a.name) + '</option>'; }).join('') + '</select></div>' : '') +
       foot(editing ? 'Save changes' : 'Add transaction') + '</form>';
     var m = open(editing ? 'Edit transaction' : 'Add transaction', html, function (v) {
-      var p = { type: v.type, description: v.description, amount: money(v.amount), category: v.category, date: v.date, status: v.status }; if (v.account) p.account = v.account;
+      var p = { type: v.type, description: v.description, amount: money(v.amount), category: v.category, date: v.date, status: v.status }; if (v.account) p.account = v.account; if (opts.approvalId) p.approvalId = opts.approvalId;
       return editing ? api.transactions.update(t.id, p) : api.transactions.create(p);
     }, { msg: editing ? 'Transaction updated' : 'Transaction added', done: done, approval: async function (err, form, mod) {
       var v = F.values(form), go = await CP.confirm({ title: 'Approval needed', message: 'Payments above ' + M(err.threshold) + ' need an approval first. Request approval now?', confirmText: 'Request approval' });

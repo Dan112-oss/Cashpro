@@ -44,6 +44,7 @@
   if (su) {
     var plan = CP.plans.list[P.get('plan')] ? P.get('plan') : 'growth', cycle = P.get('cycle') === 'yearly' ? 'yearly' : 'monthly';
     su.elements.plan.value = plan;
+    if (P.get('email') && CP.validate.email(P.get('email'))) su.elements.email.value = P.get('email');
     CP.$$('input[name=cycle]', su).forEach(function (r) { r.checked = r.value === cycle; });
     var note = $('#planNote'), update = function () {
       var p = su.elements.plan.value, c = (CP.$$('input[name=cycle]', su).filter(function (r) { return r.checked; })[0] || {}).value || 'monthly';

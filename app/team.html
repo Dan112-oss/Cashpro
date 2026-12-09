@@ -1,0 +1,42 @@
+<!DOCTYPE html>
+<html lang="en" data-guard="app">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Team | Cashpro</title>
+<meta name="robots" content="noindex">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../css/base.css">
+<link rel="stylesheet" href="../css/app.css">
+<script src="../js/utils.js"></script><script src="../js/data.js"></script><script src="../js/auth.js"></script><script src="../js/api.js"></script>
+<noscript><style>html[data-guard] body{visibility:visible}</style></noscript>
+</head>
+<body data-page="team">
+<a class="skip-link" href="#main">Skip to content</a>
+<div class="app">
+  <aside class="sidebar" id="sidebar" aria-label="Sidebar"></aside>
+  <div class="app-main">
+    <header class="topbar" id="topbar"></header>
+    <div class="scrim" id="scrim"></div>
+    <main id="main" class="content" tabindex="-1">
+      <div id="app-banner"></div>
+      <div class="page-head"><div><h1>Team</h1><p>Who can see and do what in your workspace.</p></div><div class="head-actions" id="headActions"><button type="button" class="btn btn-sm btn-ghost" id="reqBtn">Request approval</button><button type="button" class="btn btn-sm" id="inviteBtn">+ Invite member</button></div></div>
+      <div data-tabs="settings"></div>
+      <div id="teamBody">
+        <section class="panel" aria-labelledby="mH"><div class="panel-head"><h2 id="mH">Members</h2></div>
+          <div class="table-wrap"><table class="table" id="memTbl"><caption class="sr-only-cap">Team members</caption><thead><tr><th scope="col">Member</th><th scope="col">Role</th><th scope="col">Status</th><th scope="col">Joined</th><th scope="col"></th><th scope="col"><span class="sr-only">Actions</span></th></tr></thead><tbody id="members"><tr><td colspan="6"><div class="skeleton skel-row"></div></td></tr></tbody></table></div></section>
+        <section class="panel mt" aria-labelledby="aH"><div class="panel-head"><h2 id="aH">Approvals</h2><span class="badge badge-amber" id="pendCount" style="margin-left:auto"></span></div>
+          <p class="dc-note" id="thrNote" style="margin-bottom:12px"></p>
+          <h3 class="sub-h">Waiting</h3><ul class="rows" id="pending"></ul>
+          <h3 class="sub-h" style="margin-top:22px">Recently decided</h3><ul class="rows" id="history"></ul></section>
+        <section class="panel mt" aria-labelledby="rH"><div class="panel-head"><h2 id="rH">What each role can do</h2></div>
+          <div class="role-grid"><div><b>Owner</b><p>Everything, including billing and deleting the workspace.</p></div><div><b>Admin</b><p>Team, billing, settings and all data. Cannot remove the owner.</p></div><div><b>Accountant</b><p>Records transactions and scheduled payments, and approves spending.</p></div><div><b>Viewer</b><p>Read-only access to everything.</p></div></div></section>
+      </div>
+    </main>
+  </div>
+</div>
+<script src="../js/layout.js"></script><script src="../js/quick.js"></script><script src="../js/pages/team.js"></script>
+</body>
+</html>

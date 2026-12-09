@@ -1,0 +1,41 @@
+<!DOCTYPE html>
+<html lang="en" data-guard="app" data-roles="owner,admin">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Billing | Cashpro</title>
+<meta name="robots" content="noindex">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../css/base.css">
+<link rel="stylesheet" href="../css/app.css">
+<script src="../js/utils.js"></script><script src="../js/data.js"></script><script src="../js/auth.js"></script><script src="../js/api.js"></script>
+<noscript><style>html[data-guard] body{visibility:visible}</style></noscript>
+</head>
+<body data-page="billing">
+<a class="skip-link" href="#main">Skip to content</a>
+<div class="app">
+  <aside class="sidebar" id="sidebar" aria-label="Sidebar"></aside>
+  <div class="app-main">
+    <header class="topbar" id="topbar"></header>
+    <div class="scrim" id="scrim"></div>
+    <main id="main" class="content" tabindex="-1">
+      <div id="app-banner"></div>
+      <div class="page-head"><div><h1>Billing</h1><p>Your plan, payment method and invoices.</p></div></div>
+      <div data-tabs="settings"></div>
+      <div id="billBody">
+        <section class="panel" id="curPlan" aria-label="Current plan"><div class="skeleton skel-row"></div></section>
+        <div class="alert alert-info mt">This is a demo. Card payments are simulated and no real money is taken. The live version uses Stripe.</div>
+        <section class="mt" id="plans" aria-labelledby="plH"><div class="panel-head" style="flex-wrap:wrap"><h2 id="plH">Plans</h2>
+          <div class="seg" role="radiogroup" aria-label="Billing cycle"><label><input type="radio" name="cyc" value="monthly" checked><span>Monthly</span></label><label><input type="radio" name="cyc" value="yearly"><span>Yearly, save 20%</span></label></div></div>
+          <div class="plan-grid" id="planGrid"></div></section>
+        <section class="panel mt" aria-labelledby="ivH"><div class="panel-head"><h2 id="ivH">Invoices</h2></div>
+          <div class="table-wrap"><table class="table plain"><caption class="sr-only-cap">Invoices</caption><thead><tr><th scope="col">Date</th><th scope="col">Description</th><th scope="col" class="r">Amount</th><th scope="col">Status</th><th scope="col"><span class="sr-only">Actions</span></th></tr></thead><tbody id="invRows"></tbody></table></div></section>
+      </div>
+    </main>
+  </div>
+</div>
+<script src="../js/layout.js"></script><script src="../js/pages/billing.js"></script>
+</body>
+</html>

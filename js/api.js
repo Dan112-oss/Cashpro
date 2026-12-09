@@ -351,11 +351,8 @@
       var acc = t.account || defaultAccount(c); if (!c.data.accounts.some(function (a) { return a.id === acc; })) fields.account = 'Choose an account';
       var status = t.status === 'pending' ? 'pending' : 'cleared';
       if (Object.keys(fields).length) throw fieldsErr(fields);
-      var thr = c.data.settings.approvalThreshold, approval = null;
-      if (k.amount < 0 && -k.amount > thr && c.me.role !== 'owner' && c.me.role !== 'admin') {
-        approval = c.data.approvals.filter(function (a) { return a.id === t.approvalId && a.status === 'approved' && !a.recorded && a.amount >= -k.amount; })[0];
-        if (!approval) throw Err('approval_required', 'Payments above ' + fmt.money(thr) + ' need an approval first.', { threshold: thr });
-      }
+      var thr = c.data.settings.approvalThreshold, approval = c.data.approvals.filter(function (a) { return a.id === t.approvalId && a.status === 'approved' && !a.recorded && k.amount < 0 && a.amount >= -k.amount; })[0] || null;
+      if (k.amount < 0 && -k.amount > thr && c.me.role !== 'owner' && c.me.role !== 'admin' && !approval) throw Err('approval_required', 'Payments above ' + fmt.money(thr) + ' need an approval first.', { threshold: thr });
       var row = { id: CP.uid('t'), date: k.date, description: k.name, category: k.category, amount: k.amount, account: acc, status: status };
       c.data.transactions.unshift(row); if (approval) approval.recorded = row.id; c.save(); return row;
     }),
