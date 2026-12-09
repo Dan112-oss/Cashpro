@@ -110,3 +110,9 @@
 /* 404 */
 .lost { min-height: 60vh; display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; gap: 14px; padding: 60px 24px; }
 .lost .big { font-size: clamp(72px, 16vw, 140px); font-weight: 600; line-height: 1; color: transparent; -webkit-text-stroke: 2px rgba(254, 74, 0, 0.7); }
+
+button, a {
+  user-select: none;
+  cursor: none;
+}
+
