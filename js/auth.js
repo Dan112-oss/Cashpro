@@ -254,7 +254,7 @@
 
   /* ---------- page guard (runs as soon as this script loads, before the page shows) ---------- */
   var html = d.documentElement, mode = html.getAttribute('data-guard');
-  if (mode) {
+  if (mode && !(CP.config && CP.config.backend === 'supabase')) {
     var me = auth.current();
     if (mode === 'app') {
       if (!me) goLogin();

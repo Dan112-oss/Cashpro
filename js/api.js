@@ -9,9 +9,11 @@
   var CP = w.CashPro, D = CP.date, db = CP.db, Err = CP.ApiError, auth = CP.auth, fmt = CP.fmt;
   var api = CP.api = { latency: 0 };      /* set CashPro.api.latency = 300 to test loading states */
 
+  /* api._runner(fn, self, args) lets a backend (js/supabase.js) load data before, and save changes after, every call */
   function wrap(fn) {
     return function () {
       var a = arguments, self = this;
+      if (api._runner) return api._runner(fn, self, a);
       return new Promise(function (res, rej) { setTimeout(function () { try { res(fn.apply(self, a)); } catch (e) { rej(e); } }, api.latency); });
     };
   }
@@ -19,7 +21,7 @@
 
   /* ctx(permission, feature): who is asking, their company's data, and a save() */
   function ctx(perm, feature) {
-    var c = auth._context(); if (!c) throw Err('unauthorized', 'Please sign in.');
+    var c = (CP._backend && CP._backend.ctx()) || auth._context(); if (!c) throw Err('unauthorized', 'Please sign in.');
     if (perm && !CP.perms(c.me.role, perm)) throw Err('forbidden', 'Your role does not allow this.');
     if (perm && perm !== 'read' && perm !== 'billing' && c.me.status === 'expired')
       throw Err('trial_expired', 'Your trial or plan has ended. Subscribe to keep making changes.');
@@ -27,7 +29,7 @@
       var min = CP.plans.minFor(feature);
       throw Err('plan', 'This is part of the ' + CP.plans.get(min).short + ' plan.', { feature: feature, requiredPlan: min });
     }
-    c.save = function () { db.set('company:' + c.me.companyId, c.data); };
+    c.save = c.save || function () { db.set('company:' + c.me.companyId, c.data); };
     return c;
   }
   var can = function (c, f) { return CP.plans.has(c.me.plan, f); };
@@ -353,7 +355,7 @@
       if (Object.keys(fields).length) throw fieldsErr(fields);
       var thr = c.data.settings.approvalThreshold, approval = c.data.approvals.filter(function (a) { return a.id === t.approvalId && a.status === 'approved' && !a.recorded && k.amount < 0 && a.amount >= -k.amount; })[0] || null;
       if (k.amount < 0 && -k.amount > thr && c.me.role !== 'owner' && c.me.role !== 'admin' && !approval) throw Err('approval_required', 'Payments above ' + fmt.money(thr) + ' need an approval first.', { threshold: thr });
-      var row = { id: CP.uid('t'), date: k.date, description: k.name, category: k.category, amount: k.amount, account: acc, status: status };
+      var row = { id: CP.uid('t'), date: k.date, description: k.name, category: k.category, amount: k.amount, account: acc, status: status }; if (approval) row.approvalId = approval.id;
       c.data.transactions.unshift(row); if (approval) approval.recorded = row.id; c.save(); return row;
     }),
     update: wrap(function (id, patch) {
