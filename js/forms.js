@@ -56,7 +56,13 @@
     bind(su, {
       name: { required: true, min: 2, max: 60 }, email: { required: true, email: true, max: 120 },
       password: { required: true, password: true }, terms: { required: true, checkbox: true }
-    }, function (v) { return auth.signup(v).then(function () { toApp('app/dashboard.html'); return 'keep'; }); }, 'Creating your account\u2026');
+    }, function (v) {
+      return auth.signup(v).then(function (r) {
+        /* a live backend asks people to confirm their email first: show that instead of opening the app */
+        if (r && r.needsConfirmation) { confirmNotice(su, r.email); return; }
+        toApp('app/dashboard.html'); return 'keep';
+      });
+    }, 'Creating your account\u2026');
   }
 
   /* ---------- log in ---------- */
@@ -110,6 +116,14 @@
   if (dr) bind(dr, { name: { required: true, min: 2, max: 80 }, email: { required: true, email: true }, company: { required: true, min: 2, max: 80 } }, function (v) {
     return api.submissions.demoRequest(v).then(function () { sent(dr, 'Request received', 'We will email ' + v.email + ' to arrange your walkthrough.'); });
   }, 'Sending\u2026');
+
+  function confirmNotice(form, email) {
+    var box = d.createElement('div'); box.className = 'sent'; box.setAttribute('tabindex', '-1'); box.setAttribute('role', 'status');
+    box.innerHTML = '<h2>Check your email</h2><p class="muted">We sent a confirmation link to <b>' + CP.esc(email) + '</b>. Open it to activate your account, then <a class="link" href="' + CP.url('pages/login.html') + '">log in</a>.</p>' +
+      '<p class="muted" style="margin-top:12px">Nothing there after a few minutes? Check your spam folder.</p>';
+    var card = form.closest('.auth-card'); if (card) { card.innerHTML = ''; card.appendChild(box); } else form.replaceWith(box);
+    box.focus();
+  }
 
   function sent(form, title, text) {
     var box = d.createElement('div'); box.className = 'sent'; box.setAttribute('tabindex', '-1'); box.setAttribute('role', 'status');

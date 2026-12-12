@@ -1,0 +1,6 @@
+# kept in your repo but not uploaded to Vercel (nothing here is needed to run the site)
+supabase
+docs
+server
+.env
+.env.*

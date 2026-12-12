@@ -39,6 +39,7 @@
   function client() {
     return clientP || (clientP = loadLib().then(function (lib) {
       if (!cfg.supabaseUrl || !cfg.supabaseAnonKey) throw Err('config', 'Supabase is not configured yet. Fill in js/config.js.');
+      try { if (/type=(recovery|invite)/.test(w.location.hash)) sessionStorage.setItem('cashpro-recovery', '1'); } catch (e) {}     /* the library clears the address, so note it first */
       var c = lib.createClient(cfg.supabaseUrl, cfg.supabaseAnonKey, { auth: { persistSession: true, autoRefreshToken: true, detectSessionInUrl: true, storageKey: KEY } });
       c.auth.onAuthStateChange(function (ev) {
         if (ev === 'PASSWORD_RECOVERY') try { sessionStorage.setItem('cashpro-recovery', '1'); } catch (e) {}
@@ -114,13 +115,14 @@
   }
 
   /* ---------------------------------------------------------------- dataset <-> rows */
+  var dropNulls = function (o) { Object.keys(o).forEach(function (k) { if (o[k] === null || o[k] === undefined) delete o[k]; }); return o; };      /* the demo leaves unset fields out */
   var num = function (v) { return v === null || v === undefined ? v : Number(v); };
   var SPEC = {
     accounts: { t: 'accounts', fromRow: function (r) { return { id: r.id, name: r.name, type: r.type, openingBalance: num(r.opening_balance) }; },
       toRow: function (a, cid) { return { id: a.id, company_id: cid, name: a.name, type: a.type, opening_balance: a.openingBalance }; }, keep: [] },
     transactions: { t: 'transactions', fromRow: function (r) { var x = { id: r.id, date: r.date, description: r.description, category: r.category, amount: num(r.amount), account: r.account_id, status: r.status }; if (r.approval_id) x.approvalId = r.approval_id; return x; },
       toRow: function (x, cid) { return { id: x.id, company_id: cid, account_id: x.account, date: x.date, description: x.description, category: x.category, amount: x.amount, status: x.status, approval_id: x.approvalId || null }; }, keep: ['approval_id'] },
-    scheduled: { t: 'scheduled_payments', fromRow: function (r) { return { id: r.id, name: r.name, amount: num(r.amount), dueDate: r.due_date, category: r.category, recurring: r.recurring, status: r.status, paidOn: r.paid_on, lastTxnId: r.last_txn_id, prevDue: r.prev_due }; },
+    scheduled: { t: 'scheduled_payments', fromRow: function (r) { return dropNulls({ id: r.id, name: r.name, amount: num(r.amount), dueDate: r.due_date, category: r.category, recurring: r.recurring, status: r.status, paidOn: r.paid_on, lastTxnId: r.last_txn_id, prevDue: r.prev_due }); },
       toRow: function (s, cid) { return { id: s.id, company_id: cid, name: s.name, amount: s.amount, due_date: s.dueDate, category: s.category, recurring: s.recurring, status: s.status, paid_on: s.paidOn || null, last_txn_id: s.lastTxnId || null, prev_due: s.prevDue || null }; }, keep: [] },
     team: { t: 'members', fromRow: function (r) { return { id: r.id, userId: r.user_id, name: r.name, email: r.email, role: r.role, status: r.status, joinedAt: r.joined_at }; },
       toRow: function (m, cid) { return { id: m.id, company_id: cid, user_id: m.userId || null, name: m.name, email: m.email, role: m.role, status: m.status, joined_at: m.joinedAt || null }; }, keep: ['user_id', 'email', 'status', 'joined_at'], noInsert: true },
@@ -163,9 +165,8 @@
       var ins = (A[k] || []).filter(function (x) { return !was[x.id]; }), del = (B[k] || []).filter(function (x) { return !now[x.id]; }).map(function (x) { return x.id; }), upd = [];
       (A[k] || []).forEach(function (x) {
         if (!was[x.id]) return; var a = S.toRow(was[x.id], cid), b = S.toRow(x, cid), patch = {}, any = false;
-        Object.keys(b).forEach(function (col) { if (col === 'id' || col === 'company_id' || S.keep.indexOf(col) >= 0 && k !== 'transactions') return; if (!same(a[col], b[col])) { patch[col] = b[col]; any = true; } });
-        if (k === 'transactions') delete patch.approval_id;
-        if (any || (k === 'transactions' && Object.keys(patch).length)) upd.push({ id: x.id, patch: patch });
+        Object.keys(b).forEach(function (col) { if (col === 'id' || col === 'company_id' || S.keep.indexOf(col) >= 0) return;      /* keep = columns the database owns */ if (!same(a[col], b[col])) { patch[col] = b[col]; any = true; } });
+        if (any) upd.push({ id: x.id, patch: patch });
       });
       if (S.noInsert) ins = [];
       if (ins.length) ops.ins.push([k, ins.map(function (x) { return S.toRow(x, cid); })]); if (upd.length) ops.upd.push([k, upd]); if (del.length) ops.del.push([k, del]);
@@ -174,7 +175,6 @@
     var cIns = cb.filter(function (m) { return !m.id; }).map(function (m) { return { company_id: cid, user_id: ds.me.id, role: m.role, text: m.text }; }), cDel = cw.filter(function (m) { return !cNow[m.id]; }).map(function (m) { return m.id; });
     if (!Object.keys(co).length && !ops.ins.length && !ops.upd.length && !ops.del.length && !cIns.length && !cDel.length) return;
     cache = null; ds.stale = true;
-    ORDER.ins.forEach(function (k) { }); 
     for (var i = 0; i < ORDER.ins.length; i++) { var ent = ops.ins.filter(function (o) { return o[0] === ORDER.ins[i]; })[0]; if (ent) for (var j = 0; j < ent[1].length; j += 200) run(await c.from(SPEC[ent[0]].t).insert(ent[1].slice(j, j + 200))); }
     if (Object.keys(co).length) run(await c.from('companies').update(co).eq('id', cid));
     for (i = 0; i < ORDER.upd.length; i++) { ent = ops.upd.filter(function (o) { return o[0] === ORDER.upd[i]; })[0]; if (ent) for (j = 0; j < ent[1].length; j++) { if (Object.keys(ent[1][j].patch).length) run(await c.from(SPEC[ent[0]].t).update(ent[1][j].patch).eq('id', ent[1][j].id)); } }
@@ -246,7 +246,7 @@
       var c = await client(), r = await c.auth.resetPasswordForEmail(email, { redirectTo: CP.url('pages/reset-password.html') });
       if (r.error && r.error.status === 429) throw mapAuthError(r.error); return { sent: true };           /* never reveal whether the address exists */
     },
-    validateResetToken: function () { var rec = false; try { rec = sessionStorage.getItem('cashpro-recovery') === '1'; } catch (e) {} return /type=recovery/.test(w.location.hash) || rec; },
+    validateResetToken: function () { var rec = false; try { rec = sessionStorage.getItem('cashpro-recovery') === '1'; } catch (e) {} return /type=(recovery|invite)/.test(w.location.hash) || rec; },
     resetPassword: async function (token, password) {
       var pm = CP.validate.passwordMessage(password); if (pm) throw fieldErr({ password: pm });
       var c = await client(), s = (await c.auth.getSession()).data.session; if (!s) throw Err('invalid', 'This reset link has expired. Request a new one.');

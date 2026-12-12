@@ -1,0 +1,5 @@
+# secrets and installs: never commit these
+.env
+server/.env
+node_modules/
+.DS_Store
