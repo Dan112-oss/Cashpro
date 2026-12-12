@@ -322,3 +322,9 @@
     setTimeout(function () { URL.revokeObjectURL(url); }, 1000);
   };
 })(window, document);
+
+/* custom dropdown menus: load js/select.js from the same folder as this file (no page needs editing) */
+(function () {
+  var me = document.currentScript; if (!me || !me.src) return;
+  var s = document.createElement('script'); s.src = me.src.replace(/utils\.js(\?.*)?$/, 'select.js'); document.head.appendChild(s);
+})();
