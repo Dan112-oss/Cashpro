@@ -35,7 +35,7 @@ end $$;
 create function pg_temp.expect_count(label text, q text, n bigint) returns void language plpgsql as $$
 declare got bigint;
 begin
-  execute q into got;
+  begin execute q into got; exception when others then raise exception 'FAIL %: the query itself errored: % / %', label, sqlstate, sqlerrm; end;
   if got is distinct from n then raise exception 'FAIL %: expected % but got %', label, n, got; end if;
   raise notice 'PASS: %', label;
 end $$;
@@ -111,7 +111,7 @@ select pg_temp.expect_error('a decided request cannot be decided again',
   $q$ update approvals set status = 'rejected' where title = 'Laptops' $q$, 'conflict:');
 
 select pg_temp.as_user('00000000-0000-0000-0000-0000000000a3');   -- accountant records it
-select set_config('t.ap', (select id::text from approvals where title = 'Laptops'), true);
+select pg_temp.expect_ok('remember the approval id', $q$ select set_config('t.ap', (select id::text from approvals where title = 'Laptops'), true) $q$);
 select pg_temp.expect_ok('accountant can record the approved payment',
   $q$ insert into transactions (account_id, date, description, category, amount, approval_id)
       values (current_setting('t.acc')::uuid, current_date, 'Laptops', 'Operational', -6000, current_setting('t.ap')::uuid) $q$);
@@ -176,13 +176,13 @@ select pg_temp.expect_error('an account with transactions cannot be deleted',
 
 -- ---------------------------------------------------------------- free trial lock
 select pg_temp.as_admin();
-update companies set status = 'trial', trial_ends_at = current_date - 1 where name = 'Test Co Ltd';
+select pg_temp.expect_ok('end the free trial', $q$ update companies set status = 'trial', trial_ends_at = current_date - 1 where name = 'Test Co Ltd' $q$);
 select pg_temp.as_user('00000000-0000-0000-0000-0000000000a1');
 select pg_temp.expect_error('an expired trial makes the workspace read-only',
   $q$ insert into transactions (account_id, date, description, category, amount) values (current_setting('t.acc')::uuid, current_date, 'late', 'Rent', -1) $q$, '42501');
 select pg_temp.expect_count('an expired trial can still be read', $q$ select count(*) from transactions $q$, 4);
 select pg_temp.as_admin();
-update companies set trial_ends_at = current_date + 3 where name = 'Test Co Ltd';
+select pg_temp.expect_ok('restore the free trial', $q$ update companies set trial_ends_at = current_date + 3 where name = 'Test Co Ltd' $q$);
 
 -- ---------------------------------------------------------------- locked-down tables
 select pg_temp.as_user('00000000-0000-0000-0000-0000000000a1');
@@ -196,3 +196,4 @@ select pg_temp.expect_error('signed-out visitors cannot read companies', $q$ sel
 select pg_temp.as_admin();
 do $$ begin raise notice 'ALL SECURITY TESTS PASSED'; end $$;
 rollback;
+select 'ALL SECURITY TESTS PASSED (everything was rolled back, nothing was kept)' as result;
