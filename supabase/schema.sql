@@ -330,9 +330,12 @@ begin
     if old.requested_by is not distinct from public.auth_member_id() then raise exception 'You cannot approve your own request.' using errcode = '42501'; end if;
     new.decided_by := public.auth_member_id(); new.decided_at := current_date;
   else
-    new.decided_by := old.decided_by; new.decided_at := old.decided_at;
+    -- only a real decision can set these. (Browsers cannot edit the other columns at all: they have no column privilege.
+    -- Do not copy other columns back from "old" here: it would undo the database's own changes, such as marking an approval as used
+    -- or clearing a deleted team member.)
+    new.decided_at := old.decided_at;
+    if new.decided_by is not null then new.decided_by := old.decided_by; end if;
   end if;
-  new.title := old.title; new.amount := old.amount; new.category := old.category; new.requested_by := old.requested_by; new.requested_at := old.requested_at; new.recorded_txn := old.recorded_txn; new.company_id := old.company_id;
   return new;
 end $$;
 create trigger approvals_guard before insert or update on public.approvals for each row execute function public.approvals_guard();
