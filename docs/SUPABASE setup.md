@@ -62,7 +62,8 @@ Good to know:
 - The `supabase`, `docs` and `server` folders stay in your repo but are not uploaded to Vercel (see `.vercelignore`).
 - Rate limits held in memory only see one running copy of the function. The contact form also has a shared cap of 30 messages per 10 minutes, and you can add a rule in **Vercel → Firewall** for stronger protection.
 - To run the API on your computer instead: `cd server`, copy `.env.example` to `.env`, then `npm run dev` (Node 20.6+). The same code also runs on any normal Node host (`node server/server.js`).
-- To run the checks: `npm test` in the project folder.
+- To run the checks: `cd server && npm test`.
+- Keep browser scripts out of the project's top folder and out of `api/`. Vercel runs anything it finds there as server code, and browser code crashes with "document is not defined".
 
 ## 5. Stripe (when you want payments)
 
