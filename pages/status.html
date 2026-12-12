@@ -1,0 +1,65 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Setup check | Cashpro</title>
+<script src="../js/config.js"></script>
+<style>
+  body { margin: 0; padding: 20px; background: #05050f; color: #fff; font: 16px/1.5 system-ui, -apple-system, Segoe UI, Roboto, sans-serif; }
+  h1 { font-size: 22px; margin: 0 0 4px; } p.sub { color: #9a9ab0; margin: 0 0 18px; }
+  .row { display: flex; gap: 10px; padding: 10px 12px; margin-bottom: 8px; background: #11111f; border: 1px solid #26263a; border-radius: 10px; }
+  .dot { flex: none; width: 22px; height: 22px; border-radius: 50%; display: grid; place-items: center; font-size: 13px; font-weight: 700; color: #05050f; }
+  .ok .dot { background: #3ddc84; } .bad .dot { background: #ff5a4f; } .info .dot { background: #8b8ba3; }
+  .t { min-width: 0; } .t b { display: block; } .t span { color: #b8b8cc; word-break: break-all; font-size: 14px; }
+  h2 { font-size: 17px; margin: 22px 0 8px; }
+  input { width: 100%; box-sizing: border-box; padding: 12px; margin-bottom: 8px; background: #11111f; border: 1px solid #26263a; border-radius: 10px; color: #fff; font-size: 16px; }
+  button { width: 100%; padding: 13px; border: 0; border-radius: 10px; background: #fe4a00; color: #fff; font-size: 16px; font-weight: 600; }
+  pre { white-space: pre-wrap; word-break: break-all; background: #11111f; border: 1px solid #26263a; border-radius: 10px; padding: 12px; font-size: 13px; }
+</style>
+</head>
+<body>
+<h1>Setup check</h1>
+<p class="sub">Takes a few seconds. Send a screenshot of this page. Nothing secret is shown.</p>
+<div id="out"></div>
+<h2>Try a login straight against Supabase</h2>
+<input id="em" type="email" placeholder="Email" autocomplete="off" autocapitalize="off">
+<input id="pw" type="password" placeholder="Password" autocomplete="off">
+<button id="go" type="button">Test login</button>
+<pre id="res" hidden></pre>
+<script>
+(function () {
+  var cfg = (window.CashPro && window.CashPro.config) || {}, out = document.getElementById('out');
+  function row(kind, title, text) { var d = document.createElement('div'); d.className = 'row ' + kind; d.innerHTML = '<div class="dot">' + (kind === 'ok' ? '\u2713' : kind === 'bad' ? '!' : 'i') + '</div><div class="t"><b></b><span></span></div>'; d.querySelector('b').textContent = title; d.querySelector('span').textContent = text; out.appendChild(d); }
+  var url = String(cfg.supabaseUrl || '').replace(/\/+$/, ''), key = String(cfg.supabaseAnonKey || '');
+  row(cfg.backend === 'supabase' ? 'ok' : 'bad', 'Backend setting in config.js', String(cfg.backend || '(config.js did not load)'));
+  row(/^https:\/\/[a-z0-9]+\.supabase\.co$/.test(url) ? 'ok' : 'bad', 'Supabase URL', url || '(empty)');
+  var host = ''; try { host = new URL(url).hostname.split('.')[0]; } catch (e) {}
+  if (/^sb_publishable_/.test(key)) row('ok', 'Public key', 'new-style publishable key');
+  else {
+    try { var b = key.split('.')[1].replace(/-/g, '+').replace(/_/g, '/'); while (b.length % 4) b += '='; var p = JSON.parse(atob(b));
+      row(p.role === 'anon' ? 'ok' : 'bad', 'Key type', p.role === 'anon' ? 'anon (public): correct' : String(p.role) + '. Use the anon/public key, never service_role');
+      row(p.ref === host ? 'ok' : 'bad', 'Key matches the URL', p.ref === host ? 'same project (' + p.ref + ')' : 'key is for "' + p.ref + '" but the URL is "' + host + '"');
+    } catch (e) { row('bad', 'Public key', 'not a valid key'); }
+  }
+  function get(path) { return fetch(path, { cache: 'no-store' }).then(function (r) { return r.text().then(function (t) { return { status: r.status, text: t }; }); }); }
+  get('login.html').then(function (r) { row(/js\/config\.js/.test(r.text) ? 'ok' : 'bad', 'Live login page loads config.js', /js\/config\.js/.test(r.text) ? 'yes' : 'NO: replace the HTML pages with the updated versions'); row(/js\/supabase\.js/.test(r.text) ? 'ok' : 'bad', 'Live login page loads supabase.js', /js\/supabase\.js/.test(r.text) ? 'yes' : 'NO: replace the HTML pages with the updated versions'); }).catch(function () { row('bad', 'Login page', 'could not be read'); });
+  get('../js/supabase.js').then(function (r) { row(r.status === 200 && /mapAuthError/.test(r.text) ? 'ok' : 'bad', 'js/supabase.js on the site', r.status === 200 ? (/mapAuthError/.test(r.text) ? 'found, current version' : 'found, but an old or wrong file') : 'HTTP ' + r.status + ' (missing)'); }).catch(function () { row('bad', 'js/supabase.js', 'could not be read'); });
+  get('../api/health').then(function (r) { row(r.status === 200 && /"ok":true/.test(r.text) ? 'ok' : 'bad', 'Server /api/health', r.status === 200 ? r.text : 'HTTP ' + r.status + ' ' + r.text.slice(0, 80)); }).catch(function () { row('bad', 'Server /api/health', 'could not be reached'); });
+  if (url && key) fetch(url + '/auth/v1/settings', { headers: { apikey: key }, cache: 'no-store' }).then(function (r) { return r.json().then(function (j) { return { status: r.status, j: j }; }); }).then(function (r) {
+    if (r.status !== 200) return row('bad', 'Supabase reachable', 'HTTP ' + r.status + ' ' + JSON.stringify(r.j).slice(0, 120));
+    row('ok', 'Supabase reachable', 'yes');
+    row(r.j.disable_signup ? 'bad' : 'ok', 'New sign-ups allowed', r.j.disable_signup ? 'NO: sign-ups are turned off in Supabase' : 'yes');
+    row('info', 'Email confirmation', r.j.mailer_autoconfirm ? 'OFF (people can log in right away)' : 'ON (people must open an email link first)');
+  }).catch(function () { row('bad', 'Supabase reachable', 'no: this network could not reach ' + url); });
+  document.getElementById('go').addEventListener('click', function () {
+    var res = document.getElementById('res'); res.hidden = false; res.textContent = 'Testing\u2026';
+    fetch(url + '/auth/v1/token?grant_type=password', { method: 'POST', headers: { apikey: key, 'Content-Type': 'application/json' }, body: JSON.stringify({ email: document.getElementById('em').value.trim().toLowerCase(), password: document.getElementById('pw').value }) })
+      .then(function (r) { return r.json().then(function (j) { res.textContent = r.status === 200 ? 'LOGIN WORKS (HTTP 200). Supabase accepted this email and password.' : 'HTTP ' + r.status + '\n' + (j.error_code || j.error || '') + '\n' + (j.msg || j.error_description || ''); }); })
+      .catch(function () { res.textContent = 'Could not reach Supabase from this network.'; });
+  });
+})();
+</script>
+</body>
+</html>
