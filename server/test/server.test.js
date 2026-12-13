@@ -29,6 +29,9 @@ test('health and CORS', async () => {
   const ok = await fetch(base + '/api/contact', { method: 'OPTIONS', headers: { Origin: SITE } }); assert.equal(ok.status, 204); assert.equal(ok.headers.get('access-control-allow-origin'), SITE);
   const bad = await fetch(base + '/api/contact', { method: 'OPTIONS', headers: { Origin: 'https://evil.test' } }); assert.equal(bad.headers.get('access-control-allow-origin'), null);
 });
+test('public config says whether Stripe is in test mode', async () => {
+  const r = await fetch(base + '/api/config'); assert.equal(r.status, 200); assert.deepEqual(await r.json(), { stripe: 'test' });
+});
 test('endpoints need a valid login', async () => {
   assert.equal((await call('/api/team/invite', { email: 'a@b.co', role: 'viewer' })).status, 401);
   assert.equal((await call('/api/billing/portal', {}, 'wrong')).status, 401);

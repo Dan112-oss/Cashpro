@@ -7,6 +7,32 @@
   var bill, invoices, cycle = 'monthly', reload = function () { setTimeout(function () { location.reload(); }, 700); };
   var STATUS = { trial: ['Free trial', 'badge-blue'], active: ['Active', 'badge-green'], canceled: ['Cancelled', 'badge-amber'], expired: ['Ended', 'badge-red'] };
 
+  /* A live backend answers with { url } (Stripe Checkout or the customer portal): follow it. The demo answers with the updated plan. */
+  function follow(r) { if (r && typeof r.url === 'string' && /^https:\/\//.test(r.url)) { CP.toast('Opening secure payment page\u2026'); location.href = r.url; return true; } return false; }
+  (function backFromStripe() {
+    var q = CP.params().get('checkout');
+    if (!q) return;
+    if (q === 'success') CP.toast('Thank you! Your payment is being confirmed. This page updates in a moment.', { type: 'success', ms: 6000 });
+    else if (q === 'cancelled') CP.toast('Checkout was cancelled. Nothing was charged.', { ms: 5000 });
+    try { history.replaceState(null, '', location.pathname); } catch (e) {}
+    if (q === 'success') setTimeout(function () { location.reload(); }, 4000);
+  })();
+
+  /* Say clearly what kind of payments this is: simulated (demo), Stripe test mode, or live */
+  (async function modeNote() {
+    var box = $('#modeNote'); if (!box) return;
+    var cfg = CP.config || {}, msg = '';
+    if (cfg.backend !== 'supabase') msg = 'This is a demo. Card payments are simulated and no real money is taken. The live version uses Stripe.';
+    else {
+      try {
+        var r = await fetch((cfg.apiBase || '') + '/api/config', { cache: 'no-store' }), j = await r.json();
+        if (j.stripe === 'test') msg = 'Test mode: payments run on Stripe\u2019s test system. Pay with card 4242 4242 4242 4242, any future expiry date and any 3-digit code. No real money is taken.';
+        else if (j.stripe === 'off') msg = 'Payments are not switched on yet.';
+      } catch (e) { /* no note if the server cannot be reached */ }
+    }
+    if (msg) { box.innerHTML = '<div class="alert alert-info mt"></div>'; box.firstChild.textContent = msg; }
+  })();
+
   async function load() {
     try { var r = await Promise.all([api.billing.get(), api.billing.invoices()]); bill = r[0]; invoices = r[1]; } catch (e) { return ui.handle(e); }
     cycle = bill.cycle; CP.$$('input[name=cyc]').forEach(function (x) { x.checked = x.value === cycle; });
@@ -60,14 +86,14 @@
       actions: trial ? [{ label: 'Cancel', kind: 'ghost', value: null }, { label: 'Switch, keep trial', kind: 'ghost', value: 'switch' }, { label: 'Subscribe now', value: 'pay' }] : [{ label: 'Cancel', kind: 'ghost', value: null }, { label: 'Confirm', value: bill.status === 'active' ? 'change' : 'pay' }] });
     m.closed.then(async function (v) {
       if (!v) return;
-      try { if (v === 'switch' || v === 'change') await api.billing.changePlan(id, cycle); else await api.billing.subscribe(id, cycle); CP.toast('Plan updated', { type: 'success' }); reload(); } catch (err) { ui.handle(err); }
+      try { var r = (v === 'switch' || v === 'change') ? await api.billing.changePlan(id, cycle) : await api.billing.subscribe(id, cycle); if (follow(r)) return; CP.toast('Plan updated', { type: 'success' }); reload(); } catch (err) { ui.handle(err); }
     });
   });
-  CP.on($('#curPlan'), 'click', '#subNow', async function () { try { await api.billing.subscribe(bill.plan, bill.cycle); CP.toast('Subscribed. Thank you!', { type: 'success' }); reload(); } catch (err) { ui.handle(err); } });
+  CP.on($('#curPlan'), 'click', '#subNow', async function () { try { var r = await api.billing.subscribe(bill.plan, bill.cycle); if (follow(r)) return; CP.toast('Subscribed. Thank you!', { type: 'success' }); reload(); } catch (err) { ui.handle(err); } });
   CP.on($('#curPlan'), 'click', '#cancelBtn', async function () {
     var ok = await CP.confirm({ title: 'Cancel your plan?', message: 'You keep full access until ' + D.format(bill.nextBilling, 'long') + '. After that your data becomes read-only. You can resume any time before then.', confirmText: 'Cancel plan', cancelText: 'Keep plan', danger: true }); if (!ok) return;
-    try { await api.billing.cancel(); CP.toast('Plan cancelled', { type: 'success' }); reload(); } catch (err) { ui.handle(err); }
+    try { var r = await api.billing.cancel(); if (follow(r)) return; CP.toast('Plan cancelled', { type: 'success' }); reload(); } catch (err) { ui.handle(err); }
   });
-  CP.on($('#curPlan'), 'click', '#resumeBtn', async function () { try { await api.billing.resume(); CP.toast('Plan resumed', { type: 'success' }); reload(); } catch (err) { ui.handle(err); } });
+  CP.on($('#curPlan'), 'click', '#resumeBtn', async function () { try { var r = await api.billing.resume(); if (follow(r)) return; CP.toast('Plan resumed', { type: 'success' }); reload(); } catch (err) { ui.handle(err); } });
   await load();
 })();
